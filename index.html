@@ -507,19 +507,23 @@
       }
       .rc {
         font:
-          11px/1.35 "Courier New",
-          monospace;
+          600 12px/1.4 Arial,
+          Helvetica,
+          sans-serif;
         color: #000;
         background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
       .rc.w58 {
         width: 58mm;
         padding: 2mm 3mm;
       }
       .rc.w80 {
-        width: 80mm;
-        padding: 2mm 4mm;
-        font-size: 12px;
+        width: 72mm;
+        padding: 2mm 3mm;
+        margin: 0 auto;
+        font-size: 13px;
       }
       .rc .c {
         text-align: center;
@@ -530,17 +534,17 @@
         gap: 6px;
       }
       .rc .b {
-        font-weight: 700;
-        font-size: 1.15em;
+        font-weight: 800;
+        font-size: 1.2em;
       }
       .rc hr {
         border: 0;
-        border-top: 1px dashed #000;
-        margin: 4px 0;
+        border-top: 1.5px dashed #000;
+        margin: 5px 0;
       }
       .rc .hd .c:first-child {
-        font-weight: 700;
-        font-size: 1.25em;
+        font-weight: 800;
+        font-size: 1.3em;
       }
       #rc {
         display: none;
