@@ -1,0 +1,4111 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Green Grounds POS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+      :root {
+        --g9: #0a3a20;
+        --g8: #0f5a30;
+        --g7: #177a40;
+        --g3: #bcd5b8;
+        --g2: #dbe9d8;
+        --g1: #eef4ec;
+        --cream: #f4f2e6;
+        --bg: #cfdccb;
+        --ink: #14231a;
+        --mut: #6c7e72;
+        --line: #e2e8e0;
+        --gold: #d8a23f;
+        --coral: #ee9f8f;
+        --red: #d64545;
+        --amber: #e0a02a;
+        --ok: #1f9d55;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font:
+          14px/1.4 Montserrat,
+          system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border: 0;
+        background: none;
+        color: inherit;
+      }
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+        border: 1.5px solid var(--line);
+        background: #fff;
+        border-radius: 12px;
+        padding: 10px 12px;
+        width: 100%;
+        outline: 0;
+        min-width: 0;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: var(--g7);
+      }
+      input[type="checkbox"],
+      input[type="radio"] {
+        width: auto;
+        accent-color: var(--g8);
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 22px;
+        font-weight: 800;
+      }
+      h2 {
+        font-size: 17px;
+        font-weight: 800;
+      }
+      h3 {
+        font-size: 16px;
+        font-weight: 800;
+      }
+      .mut {
+        color: var(--mut);
+      }
+      .sm {
+        font-size: 12px;
+      }
+      .c {
+        text-align: center;
+      }
+      .r {
+        text-align: right;
+      }
+      .btn {
+        background: var(--g8);
+        color: #fff;
+        border-radius: 12px;
+        padding: 11px 16px;
+        font-weight: 700;
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: var(--g7);
+      }
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .btn.ghost {
+        background: #fff;
+        color: var(--g8);
+        border: 1.5px solid var(--g3);
+      }
+      .btn.ghost:hover {
+        background: var(--g1);
+      }
+      .btn.red {
+        background: var(--red);
+      }
+      .btn.gold {
+        background: var(--gold);
+        color: #3b2a04;
+      }
+      .btn.sm {
+        padding: 7px 11px;
+        font-size: 12px;
+        border-radius: 10px;
+      }
+      .btn.block {
+        width: 100%;
+      }
+      .badge {
+        display: inline-block;
+        padding: 3px 9px;
+        border-radius: 99px;
+        font-size: 11px;
+        font-weight: 700;
+        background: var(--g2);
+        color: var(--g8);
+      }
+      .badge.ok {
+        background: #d9f3e2;
+        color: #17773f;
+      }
+      .badge.warn {
+        background: #fdebc8;
+        color: #8a5a00;
+      }
+      .badge.red {
+        background: #fadcdc;
+        color: #a02323;
+      }
+      .badge.gold {
+        background: #f6e6bf;
+        color: #7a5600;
+      }
+      .badge.blue {
+        background: #dbe8fb;
+        color: #254f95;
+      }
+      .tag {
+        font-style: normal;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 7px;
+        border-radius: 99px;
+        display: inline-block;
+        margin-top: 4px;
+      }
+      .tag.red {
+        background: #fadcdc;
+        color: #a02323;
+      }
+      .tag.amber {
+        background: #fdebc8;
+        color: #8a5a00;
+      }
+
+      /* layout */
+      .app {
+        display: grid;
+        grid-template-columns: 92px 1fr;
+        height: 100vh;
+        height: 100dvh;
+      }
+      .side {
+        background: var(--g9);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 14px 8px;
+        gap: 4px;
+        overflow: auto;
+      }
+      .side .logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: var(--cream);
+        color: var(--g8);
+        font-weight: 800;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 12px;
+        font-size: 15px;
+        letter-spacing: -0.5px;
+      }
+      .side button {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 9px 2px;
+        border-radius: 14px;
+        font-size: 10.5px;
+        font-weight: 600;
+        opacity: 0.72;
+      }
+      .side button i {
+        font-style: normal;
+        font-size: 20px;
+      }
+      .side button.on {
+        background: var(--g7);
+        opacity: 1;
+      }
+      .side button:hover {
+        opacity: 1;
+      }
+      .side .sp {
+        flex: 1;
+      }
+      main {
+        background: var(--cream);
+        overflow: auto;
+        position: relative;
+        min-width: 0;
+      }
+      .page {
+        padding: 22px;
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+      .ph {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+      }
+      .acts {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 6px 20px rgba(10, 58, 32, 0.07);
+      }
+      .grid2 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+      }
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .kpi {
+        background: #fff;
+        border-radius: 16px;
+        padding: 14px 16px;
+        box-shadow: 0 6px 20px rgba(10, 58, 32, 0.07);
+      }
+      .kpi small {
+        color: var(--mut);
+        font-weight: 600;
+      }
+      .kpi b {
+        display: block;
+        font-size: 20px;
+        margin-top: 2px;
+      }
+      .kpi.g {
+        background: var(--g8);
+        color: #fff;
+      }
+      .kpi.g small {
+        color: #cfe6d4;
+      }
+      .tw {
+        overflow: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      th {
+        text-align: left;
+        color: var(--mut);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        padding: 8px 10px;
+        border-bottom: 1.5px solid var(--line);
+        white-space: nowrap;
+      }
+      td {
+        padding: 10px;
+        border-bottom: 1px solid var(--line);
+        vertical-align: middle;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      td.r,
+      th.r {
+        text-align: right;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+      .tabs button {
+        padding: 8px 14px;
+        border-radius: 99px;
+        background: #fff;
+        font-weight: 700;
+        border: 1.5px solid var(--g3);
+        color: var(--g8);
+      }
+      .tabs button.on {
+        background: var(--g8);
+        color: #fff;
+        border-color: var(--g8);
+      }
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .row3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .lb {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--mut);
+        margin: 10px 0 4px;
+      }
+      .fr {
+        display: flex;
+        gap: 8px;
+        align-items: end;
+        flex-wrap: wrap;
+      }
+      .fr > div {
+        min-width: 130px;
+      }
+      .info {
+        background: var(--g1);
+        border: 1.5px dashed var(--g3);
+        border-radius: 14px;
+        padding: 12px 14px;
+        font-size: 12.5px;
+        color: #2d4636;
+      }
+
+      /* POS */
+      .pos {
+        display: grid;
+        grid-template-columns: 1fr 390px;
+        height: 100%;
+      }
+      .menu {
+        overflow: auto;
+        padding: 20px;
+        min-width: 0;
+      }
+      .topbar {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 14px;
+        flex-wrap: wrap;
+      }
+      .search {
+        flex: 1;
+        min-width: 180px;
+        position: relative;
+      }
+      .search input {
+        padding-left: 38px;
+        border-radius: 99px;
+        background: var(--g8);
+        color: #fff;
+        border: 0;
+      }
+      .search input::placeholder {
+        color: #b8d4be;
+      }
+      .search:before {
+        content: "🔍";
+        position: absolute;
+        left: 13px;
+        top: 9px;
+        font-size: 14px;
+      }
+      .switch {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        font-size: 12px;
+        background: #fff;
+        padding: 8px 12px;
+        border-radius: 99px;
+        border: 1.5px solid var(--g3);
+        cursor: pointer;
+        user-select: none;
+      }
+      .switch.on {
+        background: var(--gold);
+        border-color: var(--gold);
+        color: #3b2a04;
+      }
+      .chips {
+        display: flex;
+        gap: 8px;
+        overflow: auto;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+      }
+      .chips button {
+        padding: 8px 16px;
+        border-radius: 99px;
+        background: #fff;
+        font-weight: 700;
+        white-space: nowrap;
+        border: 1.5px solid var(--line);
+      }
+      .chips button.on {
+        background: var(--g9);
+        color: #fff;
+        border-color: var(--g9);
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 12px;
+      }
+      .pc {
+        background: #fff;
+        border-radius: 18px;
+        padding: 12px;
+        display: flex;
+        gap: 10px;
+        text-align: left;
+        align-items: stretch;
+        box-shadow: 0 4px 14px rgba(10, 58, 32, 0.07);
+        border: 2px solid transparent;
+        transition: 0.12s;
+      }
+      .pc:hover {
+        border-color: var(--g3);
+        transform: translateY(-1px);
+      }
+      .pc:active {
+        transform: scale(0.98);
+      }
+      .pc.out {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .pt {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .pt b {
+        font-size: 14px;
+      }
+      .pt small {
+        color: var(--mut);
+        font-size: 11px;
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .pt em {
+        font-style: normal;
+        font-weight: 800;
+        margin-top: auto;
+        color: var(--g8);
+      }
+      .pi {
+        width: 86px;
+        height: 86px;
+        flex: none;
+        border-radius: 16px;
+        background: var(--g1);
+        display: grid;
+        place-items: center;
+        font-size: 40px;
+        position: relative;
+      }
+      .pi img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 16px;
+      }
+      .pi u {
+        position: absolute;
+        right: -4px;
+        bottom: -4px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--g8);
+        color: #fff;
+        text-decoration: none;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+      }
+      .cart {
+        background: #fff;
+        border-left: 1px solid var(--line);
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .ch {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      .ch .x {
+        display: none;
+        font-size: 20px;
+        padding: 4px 10px;
+      }
+      .cb {
+        flex: 1;
+        overflow: auto;
+        padding: 12px 18px;
+        min-height: 0;
+      }
+      .cfields {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .chk {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .ln {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 10px;
+        padding: 10px 0;
+        border-bottom: 1px dashed var(--line);
+      }
+      .ln b {
+        font-size: 13px;
+      }
+      .ln small {
+        color: var(--mut);
+        display: block;
+        font-size: 11.5px;
+      }
+      .ln .stp {
+        justify-self: start;
+      }
+      .stp {
+        display: inline-flex;
+        align-items: center;
+        border: 1.5px solid var(--line);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .stp button {
+        width: 28px;
+        height: 28px;
+        font-weight: 800;
+        font-size: 16px;
+      }
+      .stp button:hover {
+        background: var(--g1);
+      }
+      .stp span {
+        min-width: 24px;
+        text-align: center;
+        font-weight: 700;
+      }
+      .cf {
+        padding: 14px 18px;
+        border-top: 1px solid var(--line);
+        background: var(--cream);
+        border-radius: 20px 20px 0 0;
+      }
+      .tr {
+        display: flex;
+        justify-content: space-between;
+        padding: 2px 0;
+      }
+      .tr.t {
+        font-weight: 800;
+        font-size: 16px;
+        margin-top: 4px;
+        padding-top: 6px;
+        border-top: 1.5px solid var(--line);
+      }
+      .btns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 10px 0;
+      }
+      .pay {
+        width: 100%;
+        background: var(--g8);
+        color: #fff;
+        border-radius: 99px;
+        padding: 6px 6px 6px 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 15px;
+      }
+      .pay:hover {
+        background: var(--g7);
+      }
+      .pay span {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #fff;
+        color: var(--g8);
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+      }
+      .pay b {
+        margin-left: auto;
+        padding-right: 16px;
+      }
+      .fab {
+        display: none;
+        position: fixed;
+        right: 16px;
+        bottom: 78px;
+        z-index: 20;
+        background: var(--g8);
+        color: #fff;
+        border-radius: 99px;
+        padding: 14px 18px;
+        font-weight: 800;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      }
+      .empty {
+        text-align: center;
+        color: var(--mut);
+        padding: 28px 10px;
+      }
+
+      /* modal / toast */
+      .mb {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 30, 18, 0.55);
+        display: grid;
+        place-items: center;
+        z-index: 100;
+        padding: 14px;
+        overflow: auto;
+      }
+      .mc {
+        background: #fff;
+        border-radius: 22px;
+        padding: 22px;
+        width: min(560px, 100%);
+        max-height: 94vh;
+        overflow: auto;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      }
+      .mc.sm {
+        width: min(420px, 100%);
+      }
+      .mc.wide {
+        width: min(860px, 100%);
+      }
+      .mf {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+        margin-top: 16px;
+        flex-wrap: wrap;
+      }
+      .mc h3 {
+        margin-bottom: 10px;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%);
+        z-index: 200;
+        display: grid;
+        gap: 8px;
+      }
+      .tt {
+        background: var(--g9);
+        color: #fff;
+        padding: 11px 18px;
+        border-radius: 99px;
+        font-weight: 600;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        animation: up 0.2s;
+      }
+      .tt.err {
+        background: var(--red);
+      }
+      @keyframes up {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      .seg {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        margin: 10px 0;
+      }
+      .seg button {
+        padding: 10px 4px;
+        border-radius: 12px;
+        background: var(--g1);
+        font-weight: 700;
+        font-size: 12px;
+        border: 1.5px solid transparent;
+      }
+      .seg button.on {
+        background: var(--g8);
+        color: #fff;
+      }
+      .paytot {
+        font-size: 34px;
+        font-weight: 800;
+        color: var(--g8);
+        text-align: center;
+        margin: 6px 0;
+      }
+      .qc {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+      .chg {
+        margin-top: 10px;
+        font-weight: 800;
+        font-size: 16px;
+        text-align: center;
+        padding: 10px;
+        border-radius: 12px;
+        background: var(--g1);
+      }
+      .chg.bad {
+        background: #fadcdc;
+        color: #a02323;
+      }
+      .og {
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 12px;
+        margin-bottom: 10px;
+      }
+      .og h4 {
+        margin: 0 0 8px;
+        font-size: 13px;
+      }
+      .og h4 small {
+        color: var(--mut);
+        font-weight: 600;
+      }
+      .opt {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        border: 1.5px solid var(--line);
+        margin: 4px 0;
+        font-weight: 600;
+      }
+      .opt.on {
+        border-color: var(--g8);
+        background: var(--g1);
+      }
+      .opt span {
+        margin-left: auto;
+        color: var(--mut);
+        font-size: 12px;
+      }
+      .rcode {
+        text-align: center;
+        background: var(--g8);
+        color: #fff;
+        border-radius: 18px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .rcode b {
+        display: block;
+        font-size: 44px;
+        line-height: 1.1;
+        letter-spacing: 1px;
+      }
+      .rcode small {
+        opacity: 0.8;
+      }
+      .rc {
+        font:
+          12px/1.45 ui-monospace,
+          Menlo,
+          monospace;
+        background: #fafaf5;
+        border: 1px dashed var(--g3);
+        border-radius: 10px;
+        padding: 12px;
+        color: #111;
+      }
+      .rc h3 {
+        text-align: center;
+        font-family: Montserrat, sans-serif;
+      }
+      .rc hr {
+        border: 0;
+        border-top: 1px dashed #999;
+        margin: 6px 0;
+      }
+      .rc .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .rc .c {
+        text-align: center;
+      }
+      .rc small {
+        color: #555;
+        display: block;
+        padding-left: 8px;
+      }
+      #print-area {
+        display: none;
+      }
+      @media print {
+        body > *:not(#print-area) {
+          display: none !important;
+        }
+        #print-area {
+          display: block !important;
+          width: 72mm;
+          margin: 0;
+        }
+        .rc {
+          border: 0;
+          background: #fff;
+          padding: 0;
+          font-size: 11px;
+        }
+      }
+
+      /* queue / kds */
+      .kan {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(240px, 1fr));
+        gap: 14px;
+        align-items: start;
+        overflow: auto;
+      }
+      .kcol {
+        background: rgba(255, 255, 255, 0.55);
+        border-radius: 18px;
+        padding: 10px;
+        min-height: 200px;
+      }
+      .kcol > h3 {
+        padding: 6px 8px 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+      }
+      .kcol > h3 span {
+        background: var(--g8);
+        color: #fff;
+        border-radius: 99px;
+        padding: 1px 10px;
+        font-size: 12px;
+      }
+      .oc {
+        background: #fff;
+        border-radius: 16px;
+        padding: 12px;
+        margin-bottom: 10px;
+        box-shadow: 0 4px 14px rgba(10, 58, 32, 0.08);
+      }
+      .oc .oh {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .oc .code {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--g8);
+        margin-right: auto;
+      }
+      .oc .om {
+        font-size: 11.5px;
+        color: var(--mut);
+        margin: 2px 0 6px;
+      }
+      .oc ul {
+        margin: 0;
+        padding-left: 16px;
+        font-size: 12.5px;
+      }
+      .oc li small {
+        color: var(--mut);
+      }
+      .oc .of {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 8px;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .oc .of div {
+        display: flex;
+        gap: 6px;
+      }
+      .kds {
+        background: #0d1511;
+        color: #fff;
+        min-height: 100%;
+        padding: 18px;
+      }
+      .kds h1 {
+        color: #fff;
+      }
+      .kds .mut {
+        color: #8aa093;
+      }
+      .tk-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 14px;
+        margin-top: 14px;
+      }
+      .tk {
+        background: #17231b;
+        border-radius: 18px;
+        border-top: 8px solid var(--g7);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .tk.w {
+        border-color: var(--amber);
+      }
+      .tk.l {
+        border-color: var(--red);
+      }
+      .tk.pre {
+        border-color: #5b8def;
+      }
+      .tk .th {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .tk .th b {
+        font-size: 30px;
+        line-height: 1;
+      }
+      .tk .th span {
+        font-weight: 700;
+        font-size: 13px;
+        color: #d7e6dc;
+      }
+      .tk ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .tk li {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .tk li em {
+        font-style: normal;
+        color: var(--gold);
+        margin-right: 6px;
+      }
+      .tk li small {
+        display: block;
+        font-weight: 500;
+        font-size: 12.5px;
+        color: #9db3a5;
+      }
+      .tk .btn {
+        width: 100%;
+        padding: 13px;
+        font-size: 15px;
+      }
+      .board {
+        background: var(--g9);
+        color: #fff;
+        min-height: 100vh;
+        padding: 28px;
+      }
+      .board h1 {
+        font-size: 34px;
+        color: #fff;
+      }
+      .bcols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-top: 20px;
+      }
+      .bcol {
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 20px;
+        min-height: 60vh;
+      }
+      .bcol h2 {
+        font-size: 24px;
+        margin-bottom: 14px;
+      }
+      .bcol.ready {
+        background: var(--gold);
+        color: #2f2200;
+      }
+      .bnum {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+      .bnum b {
+        font-size: 56px;
+        background: rgba(255, 255, 255, 0.14);
+        border-radius: 18px;
+        padding: 6px 20px;
+        letter-spacing: 1px;
+      }
+      .bcol.ready .bnum b {
+        background: rgba(255, 255, 255, 0.55);
+        animation: pulse 1.4s infinite;
+      }
+      @keyframes pulse {
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      /* charts */
+      .bars {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 160px;
+        padding-top: 10px;
+      }
+      .bars div {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        height: 100%;
+        min-width: 0;
+      }
+      .bars i {
+        display: block;
+        width: 100%;
+        background: var(--g7);
+        border-radius: 6px 6px 0 0;
+        min-height: 2px;
+      }
+      .bars small {
+        font-size: 10px;
+        color: var(--mut);
+        margin-top: 3px;
+      }
+      .hb {
+        display: grid;
+        grid-template-columns: 110px 1fr auto;
+        gap: 8px;
+        align-items: center;
+        margin: 6px 0;
+        font-size: 12.5px;
+      }
+      .hb i {
+        display: block;
+        height: 10px;
+        border-radius: 6px;
+        background: var(--g7);
+      }
+
+      /* login / self-order */
+      .login {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: var(--bg);
+      }
+      .lcard {
+        background: var(--cream);
+        width: min(400px, 100%);
+        border-radius: 28px;
+        padding: 30px;
+        box-shadow: 0 20px 60px rgba(10, 58, 32, 0.2);
+      }
+      .brand {
+        font-weight: 800;
+        line-height: 0.95;
+        font-size: 28px;
+        color: var(--g8);
+        letter-spacing: -0.5px;
+        text-transform: uppercase;
+      }
+      .brand:before {
+        content: "";
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 4px solid var(--g8);
+        margin-right: 6px;
+        vertical-align: top;
+      }
+      .so {
+        min-height: 100vh;
+        background: var(--cream);
+      }
+      .soh {
+        background: var(--g8);
+        color: #fff;
+        padding: 22px 18px 30px;
+        border-radius: 0 0 28px 28px;
+      }
+      .soh small {
+        opacity: 0.8;
+        font-weight: 600;
+      }
+      .soh h1 {
+        color: #fff;
+      }
+      .somain {
+        padding: 16px;
+        max-width: 900px;
+        margin: -14px auto 0;
+        padding-bottom: 110px;
+      }
+      .sobar {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        z-index: 50;
+        max-width: 876px;
+        margin: auto;
+      }
+      .sobar button {
+        width: 100%;
+        background: var(--g9);
+        color: #fff;
+        border-radius: 99px;
+        padding: 14px 20px;
+        display: flex;
+        justify-content: space-between;
+        font-weight: 800;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      }
+      .ok-screen {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 24px;
+        background: var(--g8);
+        color: #fff;
+      }
+      .ok-screen b {
+        display: block;
+        font-size: 84px;
+        letter-spacing: 2px;
+        line-height: 1.1;
+      }
+
+      @media (max-width: 1000px) {
+        .pos {
+          grid-template-columns: 1fr;
+        }
+        .cart {
+          position: fixed;
+          inset: 0;
+          z-index: 60;
+          transform: translateY(100%);
+          transition: 0.2s;
+        }
+        .cart.open {
+          transform: none;
+        }
+        .ch .x {
+          display: block;
+        }
+        .fab {
+          display: block;
+        }
+        .kan {
+          grid-template-columns: repeat(4, 280px);
+        }
+      }
+      @media (max-width: 760px) {
+        .app {
+          grid-template-columns: 1fr;
+          grid-template-rows: 1fr 62px;
+        }
+        .side {
+          order: 2;
+          flex-direction: row;
+          padding: 4px;
+          gap: 0;
+          overflow-x: auto;
+        }
+        .side .logo,
+        .side .sp {
+          display: none;
+        }
+        .side button {
+          flex: 1;
+          min-width: 58px;
+          padding: 6px 0;
+        }
+        .side button i {
+          font-size: 18px;
+        }
+        .page {
+          padding: 14px;
+        }
+        .row2,
+        .row3 {
+          grid-template-columns: 1fr;
+        }
+        .bcols {
+          grid-template-columns: 1fr;
+        }
+        .fab {
+          bottom: 74px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <div id="modal"></div>
+    <div id="toast"></div>
+    <div id="print-area"></div>
+    <script>
+      /* =====================================================================
+   GREEN GROUNDS COFFEE — POS Take Away
+   ===================================================================== */
+      /* ====== KONFIGURASI SUPABASE (isi dua baris ini) ====== */
+      const SUPABASE_URL = "https://supabase.com"; // contoh: 'https://abcdxyz.supabase.co'
+      const SUPABASE_ANON_KEY =
+        "sb_publishable_hBnBSKNDaZnyGCZ2aBphTw_uEs61QJB"; // Project Settings > API > anon public key
+      const EMAIL_DOMAIN = "@pos.local"; // login "kasir1" => email kasir1@pos.local di Supabase Auth
+      /* Kosongkan keduanya => MODE DEMO (data tersimpan di browser, login: admin/admin123 & kasir/kasir123) */
+      const DEMO = !SUPABASE_URL || !SUPABASE_ANON_KEY;
+
+      /* ======================== HELPERS ======================== */
+      const $ = (s, r = document) => r.querySelector(s),
+        $$ = (s, r = document) => [...r.querySelectorAll(s)];
+      const esc = (s) =>
+        String(s ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      const rp = (n) =>
+        "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
+      const TZ = "Asia/Jakarta";
+      const fmtDT = (d) =>
+        d
+          ? new Date(d).toLocaleString("id-ID", {
+              timeZone: TZ,
+              day: "2-digit",
+              month: "short",
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : "-";
+      const fmtTime = (d) =>
+        d
+          ? new Date(d).toLocaleTimeString("id-ID", {
+              timeZone: TZ,
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+          : "-";
+      const ymd = (d = new Date()) =>
+        new Intl.DateTimeFormat("sv-SE", { timeZone: TZ }).format(d);
+      const startOf = (s) => new Date(s + "T00:00:00+07:00").toISOString();
+      const endOf = (s) => new Date(s + "T23:59:59.999+07:00").toISOString();
+      const monthEnd = (m) => {
+        const [y, mo] = m.split("-").map(Number);
+        return (
+          m +
+          "-" +
+          String(new Date(Date.UTC(y, mo, 0)).getUTCDate()).padStart(2, "0")
+        );
+      };
+      const monthName = (m) =>
+        new Date(m.slice(0, 7) + "-15T12:00:00+07:00").toLocaleDateString(
+          "id-ID",
+          { month: "long", year: "numeric", timeZone: TZ },
+        );
+      const uid = () =>
+        globalThis.crypto && crypto.randomUUID
+          ? crypto.randomUUID()
+          : "id" +
+            Math.random().toString(36).slice(2) +
+            Date.now().toString(36);
+      const clone = (o) => JSON.parse(JSON.stringify(o));
+      const SRC = { kasir: "Kasir", self: "Self-Order", preorder: "Pre-Order" };
+      const PM = {
+        cash: "Tunai",
+        qris: "QRIS",
+        debit: "Debit",
+        ewallet: "E-Wallet",
+      };
+      const ST = {
+        pending: "Baru",
+        preparing: "Diproses",
+        ready: "Siap",
+        done: "Selesai",
+        cancelled: "Batal",
+      };
+      const bus = (() => {
+        const L = new Set();
+        return {
+          on: (f) => L.add(f),
+          emit: (t) =>
+            L.forEach((f) => {
+              try {
+                f(t);
+              } catch (e) {
+                console.error(e);
+              }
+            }),
+        };
+      })();
+
+      /* harga: dihitung dari harga dasar + opsi terpilih ([{group,name}]) */
+      function optPrice(prod, sel) {
+        let add = 0;
+        const opts = [];
+        for (const s of sel || []) {
+          const g = (prod.option_groups || []).find((g) => g.name === s.group);
+          const o = g && g.options.find((o) => o.name === s.name);
+          if (o) {
+            add += +o.price || 0;
+            opts.push({ group: g.name, name: o.name, price: +o.price || 0 });
+          }
+        }
+        return { unit: (+prod.price || 0) + add, opts };
+      }
+      function totals(lines, discount, taxPct) {
+        const sub = lines.reduce((a, l) => a + l.unit * l.qty, 0);
+        const d = Math.min(Math.max(+discount || 0, 0), sub);
+        const tax = Math.round(((sub - d) * (+taxPct || 0)) / 100);
+        return { sub, d, tax, total: sub - d + tax };
+      }
+      /* agregasi laporan (hanya pesanan lunas & tidak batal) */
+      function aggregate(orders) {
+        const g = {
+          orders: 0,
+          cancelled: 0,
+          items: 0,
+          gross: 0,
+          discount: 0,
+          tax: 0,
+          net: 0,
+          byMethod: {},
+          byDay: {},
+          byProduct: {},
+          bySource: {},
+        };
+        for (const o of orders) {
+          if (o.status === "cancelled") {
+            g.cancelled++;
+            continue;
+          }
+          if (o.payment_status !== "paid") continue;
+          g.orders++;
+          g.gross += +o.subtotal;
+          g.discount += +o.discount;
+          g.tax += +o.tax;
+          g.net += +o.total;
+          g.byMethod[o.payment_method] =
+            (g.byMethod[o.payment_method] || 0) + +o.total;
+          const d = (g.byDay[o.business_date] ||= { orders: 0, net: 0 });
+          d.orders++;
+          d.net += +o.total;
+          g.bySource[o.source] = (g.bySource[o.source] || 0) + 1;
+          for (const it of o.order_items || []) {
+            g.items += it.qty;
+            const p = (g.byProduct[it.name] ||= { qty: 0, revenue: 0 });
+            p.qty += it.qty;
+            p.revenue += +it.subtotal;
+          }
+        }
+        return g;
+      }
+      const topProducts = (g, n = 10) =>
+        Object.entries(g.byProduct)
+          .map(([name, v]) => ({ name, ...v }))
+          .sort((a, b) => b.qty - a.qty)
+          .slice(0, n);
+
+      /* ======================== MODE DEMO (localStorage) ======================== */
+      const DK = "ggc_pos_demo_v1";
+      function demoSeed() {
+        const cats = [
+          ["Coffee", "☕"],
+          ["Tea", "🍵"],
+          ["Snack", "🥐"],
+        ].map(([name, emoji], i) => ({ id: "c" + i, name, emoji, sort: i }));
+        const size = {
+          name: "Ukuran",
+          type: "single",
+          required: true,
+          options: [
+            { name: "Regular", price: 0 },
+            { name: "Large", price: 5000 },
+          ],
+        };
+        const sugar = {
+          name: "Gula",
+          type: "single",
+          required: true,
+          options: [
+            { name: "Normal", price: 0 },
+            { name: "Less Sugar", price: 0 },
+            { name: "No Sugar", price: 0 },
+          ],
+        };
+        const oc = [
+          size,
+          sugar,
+          {
+            name: "Add-On",
+            type: "multi",
+            required: false,
+            options: [
+              { name: "Extra Shot", price: 8000 },
+              { name: "Oat Milk", price: 8000 },
+              { name: "Whipped Cream", price: 5000 },
+            ],
+          },
+        ];
+        const ot = [
+          size,
+          sugar,
+          {
+            name: "Add-On",
+            type: "multi",
+            required: false,
+            options: [
+              { name: "Boba", price: 6000 },
+              { name: "Honey", price: 4000 },
+            ],
+          },
+        ];
+        const P = (ci, name, description, price, emoji, og, stock) => ({
+          id: uid(),
+          category_id: "c" + ci,
+          name,
+          description,
+          price,
+          emoji,
+          image_url: "",
+          option_groups: clone(og),
+          track_stock: true,
+          stock,
+          min_stock: 5,
+          active: true,
+          sort: 0,
+        });
+        return {
+          cats,
+          orders: [],
+          movs: [],
+          monthly: [],
+          counters: {},
+          prods: [
+            P(
+              0,
+              "Pour Over",
+              "Seduh manual single origin",
+              28000,
+              "☕",
+              oc,
+              50,
+            ),
+            P(
+              0,
+              "Cappuccino",
+              "Espresso, susu steamed, foam tebal",
+              30000,
+              "☕",
+              oc,
+              50,
+            ),
+            P(
+              0,
+              "Latte",
+              "Espresso dengan susu steamed lembut",
+              30000,
+              "🥛",
+              oc,
+              50,
+            ),
+            P(
+              0,
+              "Americano",
+              "Espresso dengan air panas/dingin",
+              25000,
+              "☕",
+              oc,
+              50,
+            ),
+            P(
+              0,
+              "Iced Coffee Milk",
+              "Kopi susu dingin gula aren",
+              26000,
+              "🧋",
+              oc,
+              50,
+            ),
+            P(
+              0,
+              "Cold Brew",
+              "Seduh dingin 18 jam, halus",
+              32000,
+              "🧊",
+              oc,
+              30,
+            ),
+            P(
+              1,
+              "Green Jasmine Tea",
+              "Teh hijau melati harum",
+              22000,
+              "🍵",
+              ot,
+              40,
+            ),
+            P(1, "Matcha Latte", "Matcha dengan susu", 30000, "🍃", ot, 40),
+            P(
+              2,
+              "Avocado Toast",
+              "Roti panggang, alpukat, telur",
+              35000,
+              "🥑",
+              [],
+              20,
+            ),
+            P(
+              2,
+              "Quinoa Salad",
+              "Quinoa, sayur segar, dressing lemon",
+              38000,
+              "🥗",
+              [],
+              15,
+            ),
+            P(
+              2,
+              "Hummus Plate",
+              "Hummus, pita, sayur crudité",
+              34000,
+              "🫓",
+              [],
+              15,
+            ),
+            P(2, "Croissant", "Butter croissant panggang", 25000, "🥐", [], 24),
+          ],
+          settings: {
+            store_name: "Green Grounds Coffee",
+            address: "",
+            tax_percent: 10,
+            receipt_footer: "Terima kasih sudah mampir!",
+          },
+          users: [
+            {
+              id: "u1",
+              username: "admin",
+              password: "admin123",
+              full_name: "Admin",
+              role: "admin",
+              active: true,
+            },
+            {
+              id: "u2",
+              username: "kasir",
+              password: "kasir123",
+              full_name: "Kasir 1",
+              role: "kasir",
+              active: true,
+            },
+          ],
+        };
+      }
+      let DB = null;
+      if (DEMO) {
+        try {
+          DB = JSON.parse(localStorage.getItem(DK) || "null");
+        } catch {}
+        DB = DB || demoSeed();
+      }
+      const commit = (t) => {
+        localStorage.setItem(DK, JSON.stringify(DB));
+        bus.emit(t);
+      };
+      if (DEMO)
+        window.addEventListener("storage", (e) => {
+          if (e.key === DK && e.newValue) {
+            DB = JSON.parse(e.newValue);
+            bus.emit("orders");
+            bus.emit("products");
+          }
+        });
+      const pub = ({ id, username, full_name, role, active }) => ({
+        id,
+        username,
+        full_name,
+        role,
+        active,
+      });
+      const E = (m) => {
+        throw new Error(m);
+      };
+      function monthRow(month, g) {
+        const cash = g.byMethod.cash || 0;
+        return {
+          month,
+          total_orders: g.orders,
+          cancelled_orders: g.cancelled,
+          items_sold: g.items,
+          gross_sales: g.gross,
+          discount_total: g.discount,
+          tax_total: g.tax,
+          net_sales: g.net,
+          cash_total: cash,
+          cashless_total: g.net - cash,
+          by_method: g.byMethod,
+          top_products: topProducts(g, 10),
+          closed_at: new Date().toISOString(),
+          archived: false,
+        };
+      }
+
+      const demo = {
+        async login(u, p) {
+          const x = DB.users.find(
+            (x) => x.username === String(u).toLowerCase() && x.password === p,
+          );
+          if (!x) E("Username atau password salah");
+          if (!x.active) E("Akun dinonaktifkan");
+          localStorage.setItem(DK + "_s", x.id);
+          return pub(x);
+        },
+        async session() {
+          const id = localStorage.getItem(DK + "_s");
+          const x = DB.users.find((x) => x.id === id && x.active);
+          return x ? pub(x) : null;
+        },
+        async logout() {
+          localStorage.removeItem(DK + "_s");
+        },
+        subscribe() {},
+        async settings() {
+          return clone(DB.settings);
+        },
+        async saveSettings(s) {
+          DB.settings = { ...DB.settings, ...s };
+          commit("settings");
+        },
+        async categories() {
+          return clone(DB.cats).sort((a, b) => a.sort - b.sort);
+        },
+        async saveCategory(c) {
+          c.id ||= uid();
+          const i = DB.cats.findIndex((x) => x.id === c.id);
+          i < 0 ? DB.cats.push(c) : (DB.cats[i] = c);
+          commit("products");
+        },
+        async deleteCategory(id) {
+          DB.cats = DB.cats.filter((c) => c.id !== id);
+          DB.prods.forEach((p) => {
+            if (p.category_id === id) p.category_id = null;
+          });
+          commit("products");
+        },
+        async products(all) {
+          return clone(DB.prods.filter((p) => all || p.active));
+        },
+        async saveProduct(p) {
+          const i = DB.prods.findIndex((x) => x.id === p.id);
+          i < 0 ? DB.prods.push(clone(p)) : (DB.prods[i] = clone(p));
+          commit("products");
+        },
+        async deleteProduct(id) {
+          DB.prods = DB.prods.filter((p) => p.id !== id);
+          commit("products");
+        },
+
+        async createOrder(p) {
+          const me = await demo.session();
+          const src = p.source || "kasir";
+          if (src === "kasir" && !me)
+            E("Hanya kasir/admin yang boleh membuat pesanan kasir");
+          if (!p.items?.length) E("Keranjang kosong");
+          const lines = [],
+            need = {};
+          for (const it of p.items) {
+            const pr = DB.prods.find((x) => x.id === it.product_id && x.active);
+            if (!pr) E("Produk tidak ditemukan atau nonaktif");
+            const { unit, opts } = optPrice(pr, it.options);
+            const qty = Math.max(1, +it.qty | 0);
+            lines.push({ pr, qty, unit, opts, note: it.note });
+            need[pr.id] = (need[pr.id] || 0) + qty;
+          }
+          for (const id in need) {
+            const pr = DB.prods.find((x) => x.id === id);
+            if (pr.track_stock && pr.stock < need[id])
+              E(`Stok ${pr.name} tidak cukup (sisa ${pr.stock})`);
+          }
+          const staff = !!me && src !== "self";
+          const day = ymd();
+          const no = (DB.counters[day] = (DB.counters[day] || 0) + 1);
+          const code = "A" + String(no).padStart(3, "0");
+          const id = uid();
+          const items = lines.map((l) => ({
+            id: uid(),
+            order_id: id,
+            product_id: l.pr.id,
+            name: l.pr.name,
+            qty: l.qty,
+            unit_price: l.unit,
+            options: l.opts,
+            note: l.note || null,
+            subtotal: l.unit * l.qty,
+          }));
+          const t = totals(
+            lines.map((l) => ({ unit: l.unit, qty: l.qty })),
+            staff ? p.discount : 0,
+            DB.settings.tax_percent,
+          );
+          const o = {
+            id,
+            order_no: no,
+            order_code: code,
+            business_date: day,
+            source: src,
+            status: "pending",
+            payment_status: "unpaid",
+            payment_method: null,
+            payment_ref: null,
+            customer_name: p.customer_name || null,
+            note: p.note || null,
+            pickup_time: p.pickup_time || null,
+            subtotal: t.sub,
+            discount: t.d,
+            tax: t.tax,
+            total: t.total,
+            cash_received: null,
+            change_amount: null,
+            created_by: me?.id || null,
+            created_at: new Date().toISOString(),
+            paid_at: null,
+            ready_at: null,
+            done_at: null,
+          };
+          if (staff && p.paid) {
+            if (!PM[p.payment_method]) E("Metode pembayaran tidak valid");
+            if (p.payment_method === "cash" && +p.cash_received < t.total)
+              E("Uang diterima kurang");
+            Object.assign(o, {
+              payment_status: "paid",
+              payment_method: p.payment_method,
+              payment_ref: p.payment_ref || null,
+              paid_at: o.created_at,
+              cash_received:
+                p.payment_method === "cash" ? +p.cash_received : null,
+              change_amount:
+                p.payment_method === "cash" ? +p.cash_received - t.total : 0,
+            });
+          }
+          for (const l of lines)
+            if (l.pr.track_stock) {
+              l.pr.stock -= l.qty;
+              DB.movs.push({
+                id: uid(),
+                product_id: l.pr.id,
+                product_name: l.pr.name,
+                type: "sale",
+                qty: -l.qty,
+                balance_after: l.pr.stock,
+                note: code,
+                created_by: me?.id || null,
+                created_at: o.created_at,
+              });
+            }
+          DB.orders.push({ ...o, order_items: items });
+          commit("orders");
+          commit("products");
+          return { order: o, items };
+        },
+        async pay(id, method, cash, ref) {
+          (await demo.session()) || E("Tidak diizinkan");
+          const o = DB.orders.find((x) => x.id === id);
+          if (!o) E("Pesanan tidak ditemukan");
+          if (o.status === "cancelled") E("Pesanan sudah dibatalkan");
+          if (o.payment_status === "paid") E("Pesanan sudah dibayar");
+          if (!PM[method]) E("Metode pembayaran tidak valid");
+          if (method === "cash" && +cash < o.total) E("Uang diterima kurang");
+          Object.assign(o, {
+            payment_status: "paid",
+            payment_method: method,
+            payment_ref: ref || null,
+            paid_at: new Date().toISOString(),
+            cash_received: method === "cash" ? +cash : null,
+            change_amount: method === "cash" ? +cash - o.total : 0,
+          });
+          commit("orders");
+          const { order_items, ...r } = o;
+          return { order: clone(r), items: clone(order_items) };
+        },
+        async cancel(id) {
+          (await demo.session()) || E("Tidak diizinkan");
+          const o = DB.orders.find((x) => x.id === id);
+          if (!o) E("Pesanan tidak ditemukan");
+          if (o.status === "cancelled") E("Pesanan sudah dibatalkan");
+          for (const it of o.order_items) {
+            const pr = DB.prods.find((x) => x.id === it.product_id);
+            if (pr && pr.track_stock) {
+              pr.stock += it.qty;
+              DB.movs.push({
+                id: uid(),
+                product_id: pr.id,
+                product_name: it.name,
+                type: "void",
+                qty: it.qty,
+                balance_after: pr.stock,
+                note: o.order_code + " dibatalkan",
+                created_at: new Date().toISOString(),
+              });
+            }
+          }
+          o.status = "cancelled";
+          commit("orders");
+          commit("products");
+        },
+        async setStatus(id, status) {
+          const o = DB.orders.find((x) => x.id === id);
+          if (!o) E("Pesanan tidak ditemukan");
+          o.status = status;
+          if (status === "ready") o.ready_at = new Date().toISOString();
+          if (status === "done") o.done_at = new Date().toISOString();
+          commit("orders");
+        },
+        async activeOrders() {
+          const d = ymd();
+          return clone(
+            DB.orders.filter(
+              (o) =>
+                ["pending", "preparing", "ready"].includes(o.status) ||
+                o.business_date === d,
+            ),
+          ).sort((a, b) => a.created_at.localeCompare(b.created_at));
+        },
+        async ordersRange(f, t) {
+          return clone(
+            DB.orders.filter(
+              (o) => o.business_date >= f && o.business_date <= t,
+            ),
+          ).sort((a, b) => a.created_at.localeCompare(b.created_at));
+        },
+        async movements(f, t) {
+          return clone(
+            DB.movs.filter(
+              (m) => m.created_at >= startOf(f) && m.created_at <= endOf(t),
+            ),
+          ).sort((a, b) => a.created_at.localeCompare(b.created_at));
+        },
+        async adjustStock(pid, type, qty, note) {
+          (await demo.session()) || E("Tidak diizinkan");
+          const p = DB.prods.find((x) => x.id === pid);
+          if (!p) E("Produk tidak ditemukan");
+          qty = +qty;
+          const d =
+            type === "in"
+              ? Math.abs(qty)
+              : type === "out" || type === "waste"
+                ? -Math.abs(qty)
+                : qty - p.stock;
+          if (p.stock + d < 0) E("Stok tidak boleh negatif");
+          p.stock += d;
+          DB.movs.push({
+            id: uid(),
+            product_id: p.id,
+            product_name: p.name,
+            type,
+            qty: d,
+            balance_after: p.stock,
+            note: note || null,
+            created_at: new Date().toISOString(),
+          });
+          commit("products");
+        },
+        async monthly() {
+          return clone(DB.monthly).sort((a, b) =>
+            b.month.localeCompare(a.month),
+          );
+        },
+        async closeMonth(m) {
+          const from = m.slice(0, 7) + "-01",
+            to = monthEnd(m);
+          const row = monthRow(
+            from,
+            aggregate(
+              DB.orders.filter(
+                (o) => o.business_date >= from && o.business_date <= to,
+              ),
+            ),
+          );
+          const i = DB.monthly.findIndex((x) => x.month === from);
+          if (i >= 0) row.archived = DB.monthly[i].archived;
+          i < 0 ? DB.monthly.push(row) : (DB.monthly[i] = row);
+          commit("monthly");
+          return clone(row);
+        },
+        async purgeMonth(m) {
+          const from = m.slice(0, 7) + "-01",
+            to = monthEnd(m);
+          if (from >= ymd().slice(0, 7) + "-01")
+            E("Hanya bulan yang sudah lewat yang boleh dibersihkan");
+          const row = DB.monthly.find((x) => x.month === from);
+          if (!row)
+            E("Tutup buku bulan ini terlebih dahulu (simpan rekap bulanan)");
+          const n = DB.orders.length,
+            mv = DB.movs.length;
+          DB.orders = DB.orders.filter(
+            (o) => !(o.business_date >= from && o.business_date <= to),
+          );
+          DB.movs = DB.movs.filter(
+            (x) =>
+              !(x.created_at >= startOf(from) && x.created_at <= endOf(to)),
+          );
+          row.archived = true;
+          commit("monthly");
+          return {
+            orders: n - DB.orders.length,
+            movements: mv - DB.movs.length,
+          };
+        },
+        async profiles() {
+          return DB.users.map(pub);
+        },
+        async saveProfile(id, patch) {
+          const u = DB.users.find((x) => x.id === id);
+          if (u) {
+            for (const k of ["role", "active", "full_name"])
+              if (k in patch) u[k] = patch[k];
+            commit("users");
+          }
+        },
+        async board() {
+          const d = ymd();
+          return DB.orders
+            .filter(
+              (o) =>
+                o.business_date === d &&
+                ["pending", "preparing", "ready"].includes(o.status),
+            )
+            .sort((a, b) => a.order_no - b.order_no)
+            .map((o) => ({ order_code: o.order_code, status: o.status }));
+        },
+      };
+
+      /* ======================== SUPABASE ======================== */
+      const sb = DEMO
+        ? null
+        : window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      const q = async (p) => {
+        const { data, error } = await p;
+        if (error) throw new Error(error.message);
+        return data;
+      };
+      const PAGE = 1000;
+      const supa = {
+        async login(u, p) {
+          const email = u.includes("@")
+            ? u
+            : u.trim().toLowerCase() + EMAIL_DOMAIN;
+          const { data, error } = await sb.auth.signInWithPassword({
+            email,
+            password: p,
+          });
+          if (error) throw new Error("Username atau password salah");
+          return supa.profile(data.user.id);
+        },
+        async profile(id) {
+          const r = await q(
+            sb.from("profiles").select("*").eq("id", id).single(),
+          );
+          if (!r.active) {
+            await sb.auth.signOut();
+            throw new Error("Akun dinonaktifkan");
+          }
+          return r;
+        },
+        async session() {
+          const { data } = await sb.auth.getSession();
+          return data.session
+            ? supa.profile(data.session.user.id).catch(() => null)
+            : null;
+        },
+        logout() {
+          return sb.auth.signOut();
+        },
+        subscribe() {
+          sb.channel("pos-rt")
+            .on(
+              "postgres_changes",
+              { event: "*", schema: "public", table: "orders" },
+              () => bus.emit("orders"),
+            )
+            .on(
+              "postgres_changes",
+              { event: "*", schema: "public", table: "products" },
+              () => bus.emit("products"),
+            )
+            .subscribe();
+        },
+        async settings() {
+          return q(sb.from("settings").select("*").eq("id", 1).maybeSingle());
+        },
+        async saveSettings(s) {
+          await q(
+            sb
+              .from("settings")
+              .update({ ...s, updated_at: new Date().toISOString() })
+              .eq("id", 1),
+          );
+        },
+        categories: () =>
+          q(sb.from("categories").select("*").order("sort").order("name")),
+        async saveCategory(c) {
+          c.id ||= uid();
+          await q(sb.from("categories").upsert(c));
+        },
+        async deleteCategory(id) {
+          await q(sb.from("categories").delete().eq("id", id));
+        },
+        products(all) {
+          let r = sb.from("products").select("*").order("sort").order("name");
+          if (!all) r = r.eq("active", true);
+          return q(r);
+        },
+        async saveProduct(p) {
+          await q(sb.from("products").upsert(p));
+        },
+        async deleteProduct(id) {
+          await q(sb.from("products").delete().eq("id", id));
+        },
+        createOrder: (p) => q(sb.rpc("create_order", { p })),
+        async pay(id, method, cash, ref) {
+          const o = await q(
+            sb.rpc("pay_order", {
+              p_id: id,
+              p_method: method,
+              p_cash: cash || 0,
+              p_ref: ref || null,
+            }),
+          );
+          const items = await q(
+            sb.from("order_items").select("*").eq("order_id", id),
+          );
+          return { order: o, items };
+        },
+        async cancel(id) {
+          await q(sb.rpc("cancel_order", { p_id: id }));
+        },
+        async setStatus(id, status) {
+          const patch = { status };
+          if (status === "ready") patch.ready_at = new Date().toISOString();
+          if (status === "done") patch.done_at = new Date().toISOString();
+          await q(sb.from("orders").update(patch).eq("id", id));
+        },
+        activeOrders() {
+          return q(
+            sb
+              .from("orders")
+              .select("*, order_items(*)")
+              .or(
+                `status.in.(pending,preparing,ready),business_date.eq.${ymd()}`,
+              )
+              .order("created_at", { ascending: true }),
+          );
+        },
+        async ordersRange(f, t) {
+          let all = [],
+            i = 0;
+          for (;;) {
+            const r = await q(
+              sb
+                .from("orders")
+                .select("*, order_items(*)")
+                .gte("business_date", f)
+                .lte("business_date", t)
+                .order("created_at")
+                .range(i, i + PAGE - 1),
+            );
+            all = all.concat(r);
+            if (r.length < PAGE) break;
+            i += PAGE;
+          }
+          return all;
+        },
+        async movements(f, t) {
+          let all = [],
+            i = 0;
+          for (;;) {
+            const r = await q(
+              sb
+                .from("stock_movements")
+                .select("*")
+                .gte("created_at", startOf(f))
+                .lte("created_at", endOf(t))
+                .order("created_at")
+                .range(i, i + PAGE - 1),
+            );
+            all = all.concat(r);
+            if (r.length < PAGE) break;
+            i += PAGE;
+          }
+          return all;
+        },
+        async adjustStock(pid, type, qty, note) {
+          await q(
+            sb.rpc("adjust_stock", {
+              p_product: pid,
+              p_type: type,
+              p_qty: qty,
+              p_note: note || null,
+            }),
+          );
+        },
+        monthly: () =>
+          q(
+            sb
+              .from("monthly_sales_summary")
+              .select("*")
+              .order("month", { ascending: false }),
+          ),
+        closeMonth: (m) =>
+          q(sb.rpc("close_month", { p_month: m.slice(0, 7) + "-01" })),
+        purgeMonth: (m) =>
+          q(sb.rpc("purge_month", { p_month: m.slice(0, 7) + "-01" })),
+        profiles: () => q(sb.from("profiles").select("*").order("created_at")),
+        async saveProfile(id, patch) {
+          await q(sb.from("profiles").update(patch).eq("id", id));
+        },
+        board: () => q(sb.rpc("queue_board")),
+      };
+      const A = DEMO ? demo : supa;
+
+      /* ======================== STATE & UI HELPERS ======================== */
+      const S = {
+        user: null,
+        view: "pos",
+        cats: [],
+        prods: [],
+        orders: [],
+        seen: null,
+        timer: null,
+        mode: "app",
+        settings: {
+          store_name: "Green Grounds Coffee",
+          address: "",
+          tax_percent: 10,
+          receipt_footer: "Terima kasih sudah mampir!",
+        },
+        cat: "all",
+        q: "",
+        cart: [],
+        discount: 0,
+        cust: "",
+        note: "",
+        pre: false,
+        pickup: "",
+        quick: localStorage.getItem("ggc_quick") === "1",
+      };
+      const ACT = {},
+        INP = {};
+      let PAY = null,
+        OPT = null,
+        RC = null,
+        ASK = null;
+
+      function toast(m, t = "ok") {
+        const e = document.createElement("div");
+        e.className = "tt " + t;
+        e.textContent = m;
+        $("#toast").appendChild(e);
+        setTimeout(() => e.remove(), 3400);
+      }
+      function modal(html, cls = "") {
+        $("#modal").innerHTML =
+          `<div class="mb"><div class="mc ${cls}">${html}</div></div>`;
+      }
+      function closeModal() {
+        $("#modal").innerHTML = "";
+      }
+      function ask(msg, ok = "Ya, lanjut", danger = false) {
+        return new Promise((res) => {
+          ASK = res;
+          modal(
+            `<h3>Konfirmasi</h3><p class="mut">${msg}</p><div class="mf"><button class="btn ghost" data-act="askNo">Batal</button><button class="btn ${danger ? "red" : ""}" data-act="askYes">${ok}</button></div>`,
+            "sm",
+          );
+        });
+      }
+      ACT.askNo = () => {
+        closeModal();
+        ASK && ASK(false);
+      };
+      ACT.askYes = () => {
+        closeModal();
+        ASK && ASK(true);
+      };
+      ACT.closeModal = closeModal;
+      const guard =
+        (fn) =>
+        (...a) =>
+          Promise.resolve()
+            .then(() => fn(...a))
+            .catch((e) => {
+              console.error(e);
+              toast(e.message || "Terjadi kesalahan", "err");
+            });
+      const catEmoji = (id) =>
+        (S.cats.find((c) => c.id === id) || {}).emoji || "🍽️";
+      const ceil = (n, s) => Math.ceil(n / s) * s;
+      const speak = (t) => {
+        try {
+          const u = new SpeechSynthesisUtterance(t);
+          u.lang = "id-ID";
+          speechSynthesis.speak(u);
+        } catch {}
+      };
+      function beep() {
+        try {
+          const c = new (window.AudioContext || window.webkitAudioContext)(),
+            o = c.createOscillator(),
+            g = c.createGain();
+          o.connect(g);
+          g.connect(c.destination);
+          o.frequency.value = 880;
+          g.gain.setValueAtTime(0.2, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.6);
+          o.start();
+          o.stop(c.currentTime + 0.6);
+        } catch {}
+      }
+      function download(name, blob) {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      }
+
+      document.addEventListener("click", (e) => {
+        if (e.target.classList && e.target.classList.contains("mb"))
+          return closeModal();
+        const el = e.target.closest("[data-act]");
+        if (el && ACT[el.dataset.act]) guard(ACT[el.dataset.act])(el, e);
+      });
+      document.addEventListener("input", (e) => {
+        const el = e.target.closest("[data-in]");
+        if (el && INP[el.dataset.in]) INP[el.dataset.in](el, e);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+        const typing = /INPUT|TEXTAREA|SELECT/.test(
+          document.activeElement?.tagName || "",
+        );
+        if (S.mode === "app" && S.view === "pos" && !$("#modal").innerHTML) {
+          if (e.key === "F2") {
+            e.preventDefault();
+            ACT.pay();
+          }
+          if (e.key === "/" && !typing) {
+            e.preventDefault();
+            $("#q")?.focus();
+          }
+          if (e.key === "Enter" && document.activeElement?.id === "q") {
+            const p = visibleProds()[0];
+            if (p) {
+              ACT.addp({ dataset: { id: p.id } });
+              $("#q").select();
+            }
+          }
+        }
+        if (e.key === "Enter" && document.activeElement?.id === "cashin")
+          ACT.payok($("#payok"));
+      });
+
+      /* ======================== MENU & KERANJANG ======================== */
+      function receiptHTML(o, items) {
+        const s = S.settings;
+        return `<div class="rc"><h3>${esc(s.store_name)}</h3><p class="c">${esc(s.address || "")}</p><hr>
+  <div class="row"><span>No. Antrean</span><b>${esc(o.order_code)}</b></div>
+  <div class="row"><span>${fmtDT(o.created_at)}</span><span>${esc(o.customer_name || "")}</span></div>
+  <div class="row"><span>${SRC[o.source] || ""} · Take Away</span><span>${o.pickup_time ? "Ambil " + fmtTime(o.pickup_time) : ""}</span></div><hr>
+  ${items.map((i) => `<div class="row"><span>${i.qty}x ${esc(i.name)}</span><span>${rp(i.subtotal)}</span></div>${(i.options || []).length ? `<small>${i.options.map((x) => esc(x.name)).join(", ")}</small>` : ""}${i.note ? `<small>“${esc(i.note)}”</small>` : ""}`).join("")}<hr>
+  <div class="row"><span>Subtotal</span><span>${rp(o.subtotal)}</span></div>
+  ${+o.discount ? `<div class="row"><span>Diskon</span><span>-${rp(o.discount)}</span></div>` : ""}
+  <div class="row"><span>Pajak</span><span>${rp(o.tax)}</span></div>
+  <div class="row"><b>TOTAL</b><b>${rp(o.total)}</b></div>
+  ${o.payment_status === "paid" ? `<div class="row"><span>Bayar (${PM[o.payment_method] || ""})</span><span>${o.payment_method === "cash" ? rp(o.cash_received) : rp(o.total)}</span></div>${o.payment_method === "cash" ? `<div class="row"><span>Kembali</span><span>${rp(o.change_amount)}</span></div>` : ""}` : '<div class="row"><b>BELUM DIBAYAR</b><span></span></div>'}
+  <hr><p class="c">${esc(s.receipt_footer || "")}</p></div>`;
+      }
+      function showReceipt(o, items) {
+        RC = { o, items };
+        modal(
+          `<div class="rcode"><small>Nomor Antrean</small><b>${esc(o.order_code)}</b><span class="badge ${o.payment_status === "paid" ? "ok" : "warn"}">${o.payment_status === "paid" ? "Lunas" : "Belum dibayar"}</span></div>${receiptHTML(o, items)}
+  <div class="mf"><button class="btn ghost" data-act="printRc">🖨️ Cetak Struk</button><button class="btn" data-act="closeModal">Selesai</button></div>`,
+          "sm",
+        );
+      }
+      ACT.printRc = () => {
+        $("#print-area").innerHTML = receiptHTML(RC.o, RC.items);
+        window.print();
+      };
+
+      const visibleProds = () =>
+        S.prods.filter(
+          (p) =>
+            p.active &&
+            (S.cat === "all" || p.category_id === S.cat) &&
+            (!S.q ||
+              (p.name + " " + (p.description || ""))
+                .toLowerCase()
+                .includes(S.q.toLowerCase())),
+        );
+      function renderChips() {
+        const el = $("#chips");
+        if (!el) return;
+        el.innerHTML = [{ id: "all", name: "Semua" }, ...S.cats]
+          .map(
+            (c) =>
+              `<button class="${S.cat === c.id ? "on" : ""}" data-act="cat" data-id="${c.id}">${c.id !== "all" && c.emoji ? c.emoji + " " : ""}${esc(c.name)}</button>`,
+          )
+          .join("");
+      }
+      function renderGrid() {
+        const el = $("#grid");
+        if (!el) return;
+        const list = visibleProds();
+        el.innerHTML = list.length
+          ? list
+              .map((p) => {
+                const out = p.track_stock && p.stock <= 0,
+                  low = p.track_stock && p.stock > 0 && p.stock <= p.min_stock;
+                return `<button class="pc ${out ? "out" : ""}" data-act="addp" data-id="${p.id}" ${out ? "disabled" : ""}><div class="pt"><b>${esc(p.name)}</b><small>${esc(p.description || "")}</small><em>${rp(p.price)}</em>${out ? '<i class="tag red">Habis</i>' : low ? `<i class="tag amber">Sisa ${p.stock}</i>` : ""}</div><div class="pi">${p.image_url ? `<img src="${esc(p.image_url)}" alt="" loading="lazy">` : `<span>${p.emoji || catEmoji(p.category_id)}</span>`}<u>+</u></div></button>`;
+              })
+              .join("")
+          : '<div class="empty" style="grid-column:1/-1">Menu tidak ditemukan</div>';
+      }
+      ACT.cat = (el) => {
+        S.cat = el.dataset.id;
+        renderChips();
+        renderGrid();
+      };
+      INP.q = (el) => {
+        S.q = el.value;
+        renderGrid();
+      };
+
+      function lineFor(p, sel, qty = 1, note = "") {
+        const { unit, opts } = optPrice(p, sel);
+        return {
+          pid: p.id,
+          name: p.name,
+          qty,
+          unit,
+          options: opts,
+          note,
+          key:
+            p.id +
+            "|" +
+            opts.map((o) => o.group + ":" + o.name).join(",") +
+            "|" +
+            note,
+        };
+      }
+      function stockOK(pid, extra) {
+        const p = S.prods.find((x) => x.id === pid);
+        if (!p || !p.track_stock) return true;
+        return (
+          S.cart.filter((l) => l.pid === pid).reduce((a, l) => a + l.qty, 0) +
+            extra <=
+          p.stock
+        );
+      }
+      function addLine(l) {
+        if (!stockOK(l.pid, l.qty)) return toast("Stok tidak cukup", "err");
+        const x = S.cart.find((c) => c.key === l.key);
+        x ? (x.qty += l.qty) : S.cart.push(l);
+        afterCart();
+      }
+      function afterCart() {
+        if (S.mode === "self") {
+          renderSelfBar();
+          if ($("#modal").innerHTML) soSheet();
+        } else renderCart();
+      }
+      ACT.addp = (el) => {
+        const p = S.prods.find((x) => x.id === el.dataset.id);
+        if (!p) return;
+        if ((p.option_groups || []).length && !S.quick) return openOptions(p);
+        const sel = [];
+        for (const g of p.option_groups || [])
+          if (g.required && g.type !== "multi" && g.options[0])
+            sel.push({ group: g.name, name: g.options[0].name });
+        addLine(lineFor(p, sel));
+      };
+
+      /* ----- modal varian & add-on ----- */
+      function openOptions(p) {
+        const sel = {};
+        (p.option_groups || []).forEach(
+          (g) =>
+            (sel[g.name] =
+              g.required && g.type !== "multi" && g.options[0]
+                ? [g.options[0].name]
+                : []),
+        );
+        OPT = { p, sel, qty: 1, note: "" };
+        renderOpt();
+      }
+      const optSel = () =>
+        Object.entries(OPT.sel).flatMap(([group, names]) =>
+          names.map((name) => ({ group, name })),
+        );
+      function renderOpt() {
+        const { p } = OPT,
+          { unit } = optPrice(p, optSel());
+        modal(
+          `<h3>${p.emoji || ""} ${esc(p.name)}</h3><p class="mut sm" style="margin-bottom:8px">${esc(p.description || "")}</p>
+  ${(p.option_groups || [])
+    .map(
+      (
+        g,
+      ) => `<div class="og"><h4>${esc(g.name)} <small>${g.type === "multi" ? "(boleh lebih dari satu)" : g.required ? "(wajib pilih satu)" : "(opsional)"}</small></h4>
+    ${g.options
+      .map((o) => {
+        const on = (OPT.sel[g.name] || []).includes(o.name);
+        return `<div class="opt ${on ? "on" : ""}" data-act="optPick" data-g="${esc(g.name)}" data-o="${esc(o.name)}"><input type="${g.type === "multi" ? "checkbox" : "radio"}" ${on ? "checked" : ""} tabindex="-1" style="pointer-events:none">${esc(o.name)}<span>${+o.price ? "+" + rp(o.price) : "Gratis"}</span></div>`;
+      })
+      .join("")}</div>`,
+    )
+    .join("")}
+  <label class="lb">Catatan</label><input data-in="optNote" placeholder="Mis. es sedikit, tanpa foam" value="${esc(OPT.note)}">
+  <div class="mf" style="justify-content:space-between;align-items:center"><div class="stp"><button data-act="optQty" data-d="-1">−</button><span>${OPT.qty}</span><button data-act="optQty" data-d="1">+</button></div>
+  <button class="btn" data-act="optAdd">Tambah · ${rp(unit * OPT.qty)}</button></div>`,
+          "sm",
+        );
+      }
+      ACT.optPick = (el) => {
+        const g = OPT.p.option_groups.find((g) => g.name === el.dataset.g),
+          cur = OPT.sel[g.name] || [],
+          n = el.dataset.o;
+        if (g.type === "multi")
+          OPT.sel[g.name] = cur.includes(n)
+            ? cur.filter((x) => x !== n)
+            : [...cur, n];
+        else OPT.sel[g.name] = cur.includes(n) && !g.required ? [] : [n];
+        renderOpt();
+      };
+      ACT.optQty = (el) => {
+        OPT.qty = Math.max(1, OPT.qty + +el.dataset.d);
+        renderOpt();
+      };
+      INP.optNote = (el) => {
+        OPT.note = el.value;
+      };
+      ACT.optAdd = () => {
+        const l = lineFor(OPT.p, optSel(), OPT.qty, OPT.note.trim());
+        closeModal();
+        addLine(l);
+      };
+
+      /* ----- keranjang ----- */
+      const cartTotals = () =>
+        totals(S.cart, S.discount, S.settings.tax_percent);
+      function linesHTML() {
+        return S.cart.length
+          ? S.cart
+              .map(
+                (
+                  l,
+                  i,
+                ) => `<div class="ln"><div><b>${esc(l.name)}</b>${l.options.length ? `<small>${l.options.map((o) => esc(o.name)).join(" · ")}</small>` : ""}${l.note ? `<small>“${esc(l.note)}”</small>` : ""}</div><b class="r">${rp(l.unit * l.qty)}</b>
+    <div class="stp"><button data-act="qty" data-i="${i}" data-d="-1">−</button><span>${l.qty}</span><button data-act="qty" data-i="${i}" data-d="1">+</button></div><small class="r">${rp(l.unit)} / item</small></div>`,
+              )
+              .join("")
+          : '<div class="empty">Belum ada item.<br>Ketuk menu untuk menambah.</div>';
+      }
+      ACT.qty = (el) => {
+        const l = S.cart[+el.dataset.i],
+          d = +el.dataset.d;
+        if (!l) return;
+        if (d > 0 && !stockOK(l.pid, 1))
+          return toast("Stok tidak cukup", "err");
+        l.qty += d;
+        if (l.qty <= 0) S.cart.splice(+el.dataset.i, 1);
+        afterCart();
+      };
+      function renderCart() {
+        const el = $("#cart");
+        if (!el) return;
+        el.innerHTML = `<div class="ch"><div><h2>Pesanan Baru</h2><small class="mut">Take Away · nomor antrean otomatis</small></div><div><button class="btn ghost sm" data-act="cartClear">Kosongkan</button><button class="x" data-act="cartClose">✕</button></div></div>
+  <div class="cb"><div class="cfields"><input data-in="cust" placeholder="Nama pelanggan (opsional)" value="${esc(S.cust)}">
+  <label class="chk"><input type="checkbox" data-in="pre" ${S.pre ? "checked" : ""}> Pre-Order (diambil nanti)</label>
+  ${S.pre ? `<input type="datetime-local" data-in="pickup" value="${esc(S.pickup)}">` : ""}</div>${linesHTML()}</div>
+  <div class="cf"><div id="totals"></div>
+  <div class="btns"><button class="btn ghost" data-act="saveUnpaid">Bayar Nanti</button><button class="btn gold" data-act="quickCash">⚡ Tunai Pas</button></div>
+  <button class="pay" data-act="pay"><span>→</span>Bayar (F2)<b id="paytot"></b></button></div>`;
+        renderTotals();
+        const n = S.cart.reduce((a, l) => a + l.qty, 0);
+        const f = $("#fabn");
+        if (f)
+          f.textContent = n
+            ? `${n} item · ${rp(cartTotals().total)}`
+            : "Pesanan";
+      }
+      function renderTotals() {
+        const t = cartTotals(),
+          el = $("#totals");
+        if (!el) return;
+        el.innerHTML = `<div class="tr"><span>Subtotal</span><span>${rp(t.sub)}</span></div><div class="tr"><span>Diskon (Rp)</span><input data-in="disc" inputmode="numeric" style="width:110px;padding:4px 8px;text-align:right" value="${S.discount || ""}" placeholder="0"></div><div class="tr"><span>Pajak ${S.settings.tax_percent}%</span><span>${rp(t.tax)}</span></div><div class="tr t"><span>Total</span><span>${rp(t.total)}</span></div>`;
+        const p = $("#paytot");
+        if (p) p.textContent = rp(t.total);
+      }
+      INP.cust = (el) => {
+        S.cust = el.value;
+      };
+      INP.disc = (el) => {
+        S.discount = +el.value.replace(/\D/g, "") || 0;
+        const t = cartTotals(),
+          x = $("#totals .tr.t span:last-child");
+        const rows = $("#totals");
+        if (rows) {
+          rows.querySelector(".tr:nth-child(3) span:last-child").textContent =
+            rp(t.tax);
+          x.textContent = rp(t.total);
+        }
+        const p = $("#paytot");
+        if (p) p.textContent = rp(t.total);
+      };
+      INP.pre = (el) => {
+        S.pre = el.checked;
+        if (S.pre && !S.pickup)
+          S.pickup = new Date(Date.now() + 30 * 60000 + 7 * 3600000)
+            .toISOString()
+            .slice(0, 16);
+        renderCart();
+      };
+      INP.pickup = (el) => {
+        S.pickup = el.value;
+      };
+      ACT.cartClear = async () => {
+        if (!S.cart.length) return;
+        if (
+          await ask("Kosongkan semua item di keranjang?", "Kosongkan", true)
+        ) {
+          resetCart();
+          renderCart();
+        }
+      };
+      ACT.cartOpen = () => $("#cart").classList.add("open");
+      ACT.cartClose = () => $("#cart").classList.remove("open");
+      function resetCart() {
+        S.cart = [];
+        S.discount = 0;
+        S.cust = "";
+        S.note = "";
+        S.pre = false;
+        S.pickup = "";
+      }
+      function orderPayload(paid, method, cash, ref) {
+        return {
+          source: S.pre ? "preorder" : "kasir",
+          customer_name: S.cust.trim(),
+          note: S.note,
+          pickup_time:
+            S.pre && S.pickup
+              ? new Date(S.pickup + ":00+07:00").toISOString()
+              : null,
+          discount: S.discount,
+          paid,
+          payment_method: paid ? method : null,
+          cash_received: paid ? cash : 0,
+          payment_ref: ref || "",
+          items: S.cart.map((l) => ({
+            product_id: l.pid,
+            qty: l.qty,
+            options: l.options.map((o) => ({ group: o.group, name: o.name })),
+            note: l.note,
+          })),
+        };
+      }
+      async function finishOrder(r) {
+        resetCart();
+        ACT.cartClose();
+        S.prods = await A.products(true);
+        renderGrid();
+        renderCart();
+        showReceipt(r.order, r.items);
+      }
+      ACT.pay = () => {
+        if (!S.cart.length) return toast("Keranjang masih kosong", "err");
+        openPay(cartTotals().total, async (m, cash, ref) =>
+          finishOrder(await A.createOrder(orderPayload(true, m, cash, ref))),
+        );
+      };
+      ACT.quickCash = async () => {
+        if (!S.cart.length) return toast("Keranjang masih kosong", "err");
+        const t = cartTotals().total;
+        await finishOrder(
+          await A.createOrder(orderPayload(true, "cash", t, "")),
+        );
+      };
+      ACT.saveUnpaid = async () => {
+        if (!S.cart.length) return toast("Keranjang masih kosong", "err");
+        await finishOrder(await A.createOrder(orderPayload(false)));
+      };
+
+      /* ----- pembayaran ----- */
+      function openPay(total, onOk) {
+        PAY = { total, method: "cash", cash: "", ref: "", onOk };
+        renderPay();
+      }
+      function renderPay() {
+        const t = PAY.total,
+          sug = [
+            ...new Set([
+              t,
+              ceil(t, 5000),
+              ceil(t, 10000),
+              ceil(t, 50000),
+              ceil(t, 100000),
+            ]),
+          ]
+            .filter((x) => x >= t)
+            .slice(0, 5);
+        modal(
+          `<h3>Pembayaran</h3><div class="paytot">${rp(t)}</div>
+  <div class="seg">${Object.entries({
+    cash: "💵 Tunai",
+    qris: "📱 QRIS",
+    debit: "💳 Debit",
+    ewallet: "👛 E-Wallet",
+  })
+    .map(
+      ([k, l]) =>
+        `<button class="${PAY.method === k ? "on" : ""}" data-act="pm" data-m="${k}">${l}</button>`,
+    )
+    .join("")}</div>
+  ${
+    PAY.method === "cash"
+      ? `<label class="lb">Uang diterima</label><input id="cashin" inputmode="numeric" data-in="cash" placeholder="Kosongkan = uang pas" value="${PAY.cash}"><div class="qc">${sug.map((v) => `<button class="btn ghost sm" data-act="cashq" data-v="${v}">${v === t ? "Uang Pas" : rp(v)}</button>`).join("")}</div><div class="chg" id="chg"></div>`
+      : `<label class="lb">No. referensi / catatan (opsional)</label><input data-in="ref" value="${esc(PAY.ref)}" placeholder="Mis. ID transaksi / 4 digit akhir kartu"><p class="mut sm" style="margin-top:8px">Pastikan pembayaran sudah masuk di aplikasi / mesin EDC sebelum konfirmasi.</p>`
+  }
+  <div class="mf"><button class="btn ghost" data-act="closeModal">Batal</button><button class="btn" id="payok" data-act="payok">Konfirmasi Pembayaran</button></div>`,
+          "sm",
+        );
+        updatePay();
+        setTimeout(() => $("#cashin")?.focus(), 30);
+      }
+      function updatePay() {
+        const c = $("#chg");
+        if (!c) return;
+        const amt = PAY.cash === "" ? PAY.total : +PAY.cash,
+          d = amt - PAY.total;
+        c.classList.toggle("bad", d < 0);
+        c.textContent = d < 0 ? `Kurang ${rp(-d)}` : `Kembalian ${rp(d)}`;
+      }
+      ACT.pm = (el) => {
+        PAY.method = el.dataset.m;
+        renderPay();
+      };
+      ACT.cashq = (el) => {
+        PAY.cash = el.dataset.v;
+        renderPay();
+      };
+      INP.cash = (el) => {
+        PAY.cash = el.value.replace(/\D/g, "");
+        el.value = PAY.cash;
+        updatePay();
+      };
+      INP.ref = (el) => {
+        PAY.ref = el.value;
+      };
+      ACT.payok = async (el) => {
+        const t = PAY.total,
+          cash = PAY.method === "cash" ? (PAY.cash === "" ? t : +PAY.cash) : 0;
+        if (PAY.method === "cash" && cash < t)
+          return toast("Uang diterima kurang", "err");
+        if (el) el.disabled = true;
+        try {
+          await PAY.onOk(PAY.method, cash, PAY.ref);
+        } catch (e) {
+          toast(e.message, "err");
+          if (el) el.disabled = false;
+        }
+      };
+
+      /* ----- layar kasir ----- */
+      async function posView(el) {
+        el.innerHTML = `<section class="pos"><div class="menu"><div class="topbar"><h1>Kasir</h1><div class="search"><input id="q" data-in="q" placeholder="Cari menu…  ( / )" value="${esc(S.q)}" autocomplete="off"></div>
+  <div class="switch ${S.quick ? "on" : ""}" data-act="quick" title="Mode cepat: ketuk menu langsung masuk keranjang dengan pilihan standar. Enter di pencarian = tambah item pertama. F2 = bayar.">⚡ Mode Cepat</div></div>
+  <div class="chips" id="chips"></div><div class="grid" id="grid"></div></div><aside class="cart" id="cart"></aside></section>
+  <button class="fab" data-act="cartOpen">🧾 <span id="fabn">Pesanan</span></button>`;
+        renderChips();
+        renderGrid();
+        renderCart();
+      }
+      ACT.quick = (el) => {
+        S.quick = !S.quick;
+        localStorage.setItem("ggc_quick", S.quick ? "1" : "0");
+        el.classList.toggle("on", S.quick);
+        toast(
+          S.quick
+            ? "Mode Cepat aktif: menu langsung masuk keranjang"
+            : "Mode Cepat nonaktif",
+        );
+      };
+
+      /* ======================== SELF-ORDER (pelanggan) ======================== */
+      async function selfOrderPage() {
+        S.mode = "self";
+        document.title = S.settings.store_name + " · Pesan";
+        try {
+          [S.cats, S.prods] = await Promise.all([
+            A.categories(),
+            A.products(false),
+          ]);
+        } catch (e) {
+          toast("Gagal memuat menu", "err");
+        }
+        $("#root").innerHTML =
+          `<div class="so"><header class="soh"><small>Pesan Take Away</small><h1>${esc(S.settings.store_name)}</h1></header><div class="somain"><div class="chips" id="chips"></div><div class="grid" id="grid"></div></div><div class="sobar" id="sobar"></div></div>`;
+        renderChips();
+        renderGrid();
+        renderSelfBar();
+      }
+      function renderSelfBar() {
+        const el = $("#sobar");
+        if (!el) return;
+        const n = S.cart.reduce((a, l) => a + l.qty, 0);
+        el.innerHTML = n
+          ? `<button data-act="soOpen"><span>🧾 ${n} item</span><span>Lihat Pesanan · ${rp(cartTotals().total)}</span></button>`
+          : "";
+      }
+      function soSheet() {
+        const t = cartTotals();
+        modal(`<h3>Pesanan Kamu</h3>${linesHTML()}
+  <div class="tr"><span>Subtotal</span><span>${rp(t.sub)}</span></div><div class="tr"><span>Pajak ${S.settings.tax_percent}%</span><span>${rp(t.tax)}</span></div><div class="tr t"><span>Total</span><span>${rp(t.total)}</span></div>
+  <label class="lb">Nama *</label><input data-in="cust" value="${esc(S.cust)}" placeholder="Nama untuk dipanggil">
+  <label class="chk" style="margin-top:10px"><input type="checkbox" data-in="soPre" ${S.pre ? "checked" : ""}> Jadwalkan pengambilan (Pre-Order)</label>
+  ${S.pre ? `<input type="datetime-local" data-in="pickup" value="${esc(S.pickup)}" style="margin-top:8px">` : ""}
+  <p class="mut sm" style="margin-top:8px">Pembayaran dilakukan di kasir saat pengambilan (tunai / QRIS / debit / e-wallet).</p>
+  <div class="mf"><button class="btn ghost" data-act="closeModal">Tambah menu</button><button class="btn" data-act="soSubmit" ${S.cart.length ? "" : "disabled"}>Kirim Pesanan</button></div>`);
+      }
+      ACT.soOpen = soSheet;
+      INP.soPre = (el) => {
+        S.pre = el.checked;
+        if (S.pre && !S.pickup)
+          S.pickup = new Date(Date.now() + 30 * 60000 + 7 * 3600000)
+            .toISOString()
+            .slice(0, 16);
+        soSheet();
+      };
+      ACT.soSubmit = async (el) => {
+        if (!S.cust.trim()) return toast("Isi nama dulu ya", "err");
+        el.disabled = true;
+        try {
+          const r = await A.createOrder({
+            source: S.pre ? "preorder" : "self",
+            customer_name: S.cust.trim(),
+            pickup_time:
+              S.pre && S.pickup
+                ? new Date(S.pickup + ":00+07:00").toISOString()
+                : null,
+            items: S.cart.map((l) => ({
+              product_id: l.pid,
+              qty: l.qty,
+              options: l.options.map((o) => ({ group: o.group, name: o.name })),
+              note: l.note,
+            })),
+          });
+          closeModal();
+          const code = r.order.order_code;
+          resetCart();
+          $("#root").innerHTML =
+            `<div class="ok-screen"><div><p>Pesanan diterima ✅</p><b>${esc(code)}</b><p style="margin:10px 0 4px">Total ${rp(r.order.total)}</p><p style="opacity:.85">Simpan nomor ini. Bayar di kasir &amp; tunggu nomor kamu dipanggil.</p><button class="btn gold" style="margin-top:22px" data-act="soAgain">Pesan lagi</button></div></div>`;
+        } catch (e) {
+          toast(e.message, "err");
+          el.disabled = false;
+          await selfRefresh();
+        }
+      };
+      async function selfRefresh() {
+        try {
+          S.prods = await A.products(false);
+        } catch {}
+      }
+      ACT.soAgain = () => selfOrderPage();
+
+      /* ======================== LAYAR ANTREAN PELANGGAN ======================== */
+      async function displayPage() {
+        S.mode = "display";
+        document.title = "Antrean · " + S.settings.store_name;
+        $("#root").innerHTML =
+          `<div class="board"><h1>${esc(S.settings.store_name)} · Antrean Take Away</h1><div class="bcols"><div class="bcol"><h2>👨‍🍳 Sedang Dibuat</h2><div class="bnum" id="bp"></div></div><div class="bcol ready"><h2>✅ Siap Diambil</h2><div class="bnum" id="br"></div></div></div></div>`;
+        let last = "";
+        const tick = async () => {
+          try {
+            const rows = await A.board();
+            const rd = rows
+              .filter((r) => r.status === "ready")
+              .map((r) => r.order_code);
+            $("#bp").innerHTML =
+              rows
+                .filter((r) => r.status !== "ready")
+                .map((r) => `<b>${esc(r.order_code)}</b>`)
+                .join("") || '<span style="opacity:.5">—</span>';
+            $("#br").innerHTML =
+              rd.map((c) => `<b>${esc(c)}</b>`).join("") ||
+              '<span style="opacity:.5">—</span>';
+            const key = rd.join(",");
+            if (key !== last && rd.some((c) => !last.split(",").includes(c)))
+              beep();
+            last = key;
+          } catch (e) {
+            console.error(e);
+          }
+        };
+        tick();
+        setInterval(tick, 4000);
+        bus.on(tick);
+      }
+
+      /* ======================== EKSPOR (Excel & PDF) ======================== */
+      function exportXlsx(file, sheets) {
+        if (!window.XLSX)
+          return toast(
+            "Library Excel belum termuat (cek koneksi internet)",
+            "err",
+          );
+        const wb = XLSX.utils.book_new();
+        for (const [n, rows] of Object.entries(sheets))
+          XLSX.utils.book_append_sheet(
+            wb,
+            XLSX.utils.json_to_sheet(
+              rows.length ? rows : [{ Info: "Tidak ada data" }],
+            ),
+            n.slice(0, 31),
+          );
+        XLSX.writeFile(wb, file);
+      }
+      function exportPdf(file, title, sections) {
+        if (!window.jspdf)
+          return toast(
+            "Library PDF belum termuat (cek koneksi internet)",
+            "err",
+          );
+        const d = new window.jspdf.jsPDF({ orientation: "landscape" });
+        let y = 14;
+        d.setFontSize(15);
+        d.text(title, 14, y);
+        y += 5;
+        d.setFontSize(9);
+        d.setTextColor(110);
+        d.text(
+          S.settings.store_name +
+            " · dicetak " +
+            new Date().toLocaleString("id-ID", { timeZone: TZ }),
+          14,
+          y + 3,
+        );
+        d.setTextColor(0);
+        y += 8;
+        for (const s of sections) {
+          if (y > 170) {
+            d.addPage();
+            y = 14;
+          }
+          d.setFontSize(11);
+          d.text(s.title, 14, y + 3);
+          d.autoTable({
+            startY: y + 5,
+            head: [s.head],
+            body: s.body.length ? s.body : [["Tidak ada data"]],
+            styles: { fontSize: 8 },
+            headStyles: { fillColor: [15, 90, 48] },
+            margin: { left: 14, right: 14 },
+          });
+          y = d.lastAutoTable.finalY + 8;
+        }
+        d.save(file);
+      }
+      const orderRows = (os) =>
+        os.map((o) => ({
+          Kode: o.order_code,
+          Tanggal: o.business_date,
+          Waktu: fmtDT(o.created_at),
+          Sumber: SRC[o.source],
+          Pelanggan: o.customer_name || "",
+          Metode: PM[o.payment_method] || "-",
+          Status: ST[o.status],
+          Bayar: o.payment_status === "paid" ? "Lunas" : "Belum",
+          Subtotal: +o.subtotal,
+          Diskon: +o.discount,
+          Pajak: +o.tax,
+          Total: +o.total,
+        }));
+      const itemRows = (os) =>
+        os.flatMap((o) =>
+          (o.order_items || []).map((i) => ({
+            Kode: o.order_code,
+            Tanggal: o.business_date,
+            Produk: i.name,
+            Opsi: (i.options || []).map((x) => x.name).join(", "),
+            Catatan: i.note || "",
+            Qty: i.qty,
+            Harga: +i.unit_price,
+            Subtotal: +i.subtotal,
+            Status: ST[o.status],
+          })),
+        );
+      const movRows = (ms) =>
+        ms.map((m) => ({
+          Waktu: fmtDT(m.created_at),
+          Produk: m.product_name,
+          Tipe: m.type,
+          Qty: +m.qty,
+          SaldoSetelah: m.balance_after == null ? "" : +m.balance_after,
+          Catatan: m.note || "",
+        }));
+      const monthXlsxRow = (r) => ({
+        Bulan: monthName(r.month),
+        Transaksi: r.total_orders,
+        Dibatalkan: r.cancelled_orders,
+        ItemTerjual: r.items_sold,
+        PenjualanKotor: +r.gross_sales,
+        Diskon: +r.discount_total,
+        Pajak: +r.tax_total,
+        PenjualanBersih: +r.net_sales,
+        Tunai: +r.cash_total,
+        Cashless: +r.cashless_total,
+        Diarsipkan: r.archived ? "Ya" : "Tidak",
+      });
+
+      /* ======================== ANTREAN ======================== */
+      async function reloadOrders() {
+        S.orders = await A.activeOrders();
+        renderOrderViews();
+      }
+      function renderOrderViews() {
+        if (S.view === "queue") renderQueue();
+        if (S.view === "kds") renderKds();
+      }
+      const itemsLi = (o) =>
+        (o.order_items || [])
+          .map(
+            (i) =>
+              `<li><b>${i.qty}×</b> ${esc(i.name)}${(i.options || []).length ? `<br><small>${i.options.map((x) => esc(x.name)).join(" · ")}</small>` : ""}${i.note ? `<br><small>“${esc(i.note)}”</small>` : ""}</li>`,
+          )
+          .join("");
+      async function queueView(el) {
+        el.innerHTML = `<div class="page" style="max-width:none"><div class="ph"><h1>Antrean Pesanan</h1><div class="acts"><button class="btn ghost sm" data-act="openDisplay">📺 Layar Antrean</button><button class="btn ghost sm" data-act="copySelf">🔗 Salin Link Self-Order</button></div></div><div class="kan" id="kan"></div></div>`;
+        await reloadOrders();
+      }
+      function renderQueue() {
+        const el = $("#kan");
+        if (!el) return;
+        const cols = [
+          ["pending", "Baru"],
+          ["preparing", "Diproses"],
+          ["ready", "Siap Diambil"],
+          ["done", "Selesai Hari Ini"],
+        ];
+        el.innerHTML = cols
+          .map(([st, label]) => {
+            let list = S.orders.filter((o) => o.status === st);
+            if (st === "done") list = list.slice(-15).reverse();
+            return `<div class="kcol"><h3>${label}<span>${list.length}</span></h3>${list.map((o) => orderCard(o)).join("") || '<div class="empty sm">Kosong</div>'}</div>`;
+          })
+          .join("");
+      }
+      function orderCard(o) {
+        const paid = o.payment_status === "paid";
+        const next = {
+          pending: ["preparing", "Proses"],
+          preparing: ["ready", "Siap"],
+          ready: ["done", "Diambil ✓"],
+        }[o.status];
+        return `<div class="oc"><div class="oh"><span class="code">${esc(o.order_code)}</span><span class="badge ${o.source === "kasir" ? "" : "blue"}">${SRC[o.source]}</span><span class="badge ${paid ? "ok" : "warn"}">${paid ? "Lunas · " + (PM[o.payment_method] || "") : "Belum bayar"}</span></div>
+  <div class="om">${esc(o.customer_name || "Tanpa nama")} · ${fmtTime(o.created_at)}${o.pickup_time ? ` · <b>Ambil ${fmtDT(o.pickup_time)}</b>` : ""}</div><ul>${itemsLi(o)}</ul>
+  <div class="of"><b>${rp(o.total)}</b><div>${!paid && o.status !== "cancelled" ? `<button class="btn gold sm" data-act="payo" data-id="${o.id}">Bayar</button>` : ""}${next ? `<button class="btn sm" data-act="st" data-id="${o.id}" data-s="${next[0]}">${next[1]}</button>` : ""}${o.status !== "done" ? `<button class="btn ghost sm" data-act="cancelo" data-id="${o.id}" title="Batalkan">✕</button>` : `<button class="btn ghost sm" data-act="rcp" data-id="${o.id}">🧾</button>`}</div></div></div>`;
+      }
+      ACT.st = async (el) => {
+        const o = S.orders.find((x) => x.id === el.dataset.id),
+          s = el.dataset.s;
+        if (s === "done" && o.payment_status !== "paid") {
+          toast("Selesaikan pembayaran dulu", "err");
+          return ACT.payo(el);
+        }
+        await A.setStatus(o.id, s);
+        if (s === "ready")
+          speak(
+            `Pesanan nomor ${o.order_code.replace("A", "A ")} siap diambil`,
+          );
+        await reloadOrders();
+      };
+      ACT.payo = (el) => {
+        const o = S.orders.find((x) => x.id === el.dataset.id);
+        openPay(+o.total, async (m, cash, ref) => {
+          const r = await A.pay(o.id, m, cash, ref);
+          showReceipt(r.order, r.items);
+          await reloadOrders();
+        });
+      };
+      ACT.cancelo = async (el) => {
+        const o = S.orders.find((x) => x.id === el.dataset.id);
+        if (
+          await ask(
+            `Batalkan pesanan ${o.order_code}? Stok akan dikembalikan.${o.payment_status === "paid" ? " <b>Pesanan sudah dibayar — lakukan refund manual.</b>" : ""}`,
+            "Batalkan Pesanan",
+            true,
+          )
+        ) {
+          await A.cancel(o.id);
+          toast("Pesanan dibatalkan");
+          await reloadOrders();
+        }
+      };
+      ACT.rcp = (el) => {
+        const o = S.orders.find((x) => x.id === el.dataset.id);
+        showReceipt(o, o.order_items || []);
+      };
+      ACT.openDisplay = () =>
+        window.open(location.pathname + "?mode=display", "_blank");
+      ACT.copySelf = async () => {
+        const u = location.origin + location.pathname + "?mode=self";
+        try {
+          await navigator.clipboard.writeText(u);
+          toast("Link disalin: " + u);
+        } catch {
+          modal(
+            `<h3>Link Self-Order</h3><input value="${esc(u)}" readonly onfocus="this.select()"><p class="mut sm" style="margin-top:8px">Buat QR Code dari link ini dan tempel di meja/kasir.</p><div class="mf"><button class="btn" data-act="closeModal">Tutup</button></div>`,
+            "sm",
+          );
+        }
+      };
+
+      /* ======================== KDS (DAPUR) ======================== */
+      async function kdsView(el) {
+        el.innerHTML = `<div class="kds"><div class="ph"><div><h1>Kitchen Display</h1><small class="mut">Pesanan masuk otomatis · bunyi “bip” untuk pesanan baru</small></div><div class="acts"><button class="btn ghost sm" data-act="kdsFull">⛶ Layar Penuh</button></div></div><div class="tk-grid" id="tk"></div></div>`;
+        S.seen = null;
+        await reloadOrders();
+        S.timer = setInterval(renderKds, 20000);
+      }
+      ACT.kdsFull = () => document.documentElement.requestFullscreen?.();
+      function renderKds() {
+        const el = $("#tk");
+        if (!el) return;
+        const now = Date.now();
+        const list = S.orders
+          .filter((o) => o.status === "pending" || o.status === "preparing")
+          .sort(
+            (a, b) =>
+              new Date(a.pickup_time || a.created_at) -
+              new Date(b.pickup_time || b.created_at),
+          );
+        const ids = new Set(
+          list.filter((o) => o.status === "pending").map((o) => o.id),
+        );
+        if (S.seen && [...ids].some((i) => !S.seen.has(i))) beep();
+        S.seen = ids;
+        el.innerHTML =
+          list
+            .map((o) => {
+              const m = Math.floor((now - new Date(o.created_at)) / 60000),
+                future =
+                  o.pickup_time && new Date(o.pickup_time) - now > 20 * 60000;
+              const cls = future ? "pre" : m >= 10 ? "l" : m >= 5 ? "w" : "";
+              return `<div class="tk ${cls}"><div class="th"><b>${esc(o.order_code)}</b><span>${o.pickup_time ? "⏰ " + fmtTime(o.pickup_time) : m + " mnt"}</span></div>
+    <div class="mut sm">${esc(o.customer_name || "")} · ${SRC[o.source]}${o.payment_status === "paid" ? "" : ' · <b style="color:#f5b94a">BELUM BAYAR</b>'}</div>
+    <ul>${(o.order_items || []).map((i) => `<li><em>${i.qty}×</em>${esc(i.name)}${(i.options || []).length ? `<small>${i.options.map((x) => esc(x.name)).join(" · ")}</small>` : ""}${i.note ? `<small>📝 ${esc(i.note)}</small>` : ""}</li>`).join("")}</ul>
+    <button class="btn ${o.status === "pending" ? "gold" : ""}" data-act="st" data-id="${o.id}" data-s="${o.status === "pending" ? "preparing" : "ready"}">${o.status === "pending" ? "▶ Mulai Buat" : "✔ Siap Diambil"}</button></div>`;
+            })
+            .join("") ||
+          '<div class="empty" style="grid-column:1/-1;color:#8aa093;padding:60px">Tidak ada pesanan aktif 🎉</div>';
+      }
+
+      /* ======================== STOK ======================== */
+      const SK = { tab: "now", from: "", to: "", movs: [], rep: [] };
+      async function stockView(el) {
+        SK.from ||= ymd().slice(0, 7) + "-01";
+        SK.to ||= ymd();
+        S.prods = await A.products(true);
+        el.innerHTML = `<div class="page"><div class="ph"><h1>Stok</h1><div class="acts" id="skx"></div></div><div class="tabs">${[
+          ["now", "Stok Saat Ini"],
+          ["mov", "Riwayat Mutasi"],
+          ["rep", "Laporan Stok"],
+        ]
+          .map(
+            ([k, l]) =>
+              `<button data-act="skt" data-t="${k}" class="${SK.tab === k ? "on" : ""}">${l}</button>`,
+          )
+          .join("")}</div><div id="stb"></div></div>`;
+        renderStock();
+      }
+      ACT.skt = (el) => {
+        SK.tab = el.dataset.t;
+        $$(".tabs button").forEach((b) =>
+          b.classList.toggle("on", b.dataset.t === SK.tab),
+        );
+        renderStock();
+      };
+      const dateBar = (extra = "") =>
+        `<div class="card" style="margin-bottom:14px"><div class="fr"><div><label class="lb">Dari</label><input type="date" data-in="skf" value="${SK.from}"></div><div><label class="lb">Sampai</label><input type="date" data-in="skt" value="${SK.to}"></div><button class="btn" data-act="skload">Tampilkan</button>${extra}</div></div>`;
+      INP.skf = (el) => {
+        SK.from = el.value;
+      };
+      INP.skt = (el) => {
+        SK.to = el.value;
+      };
+      ACT.skload = () => renderStock();
+      async function renderStock() {
+        const b = $("#stb");
+        if (!b) return;
+        if (SK.tab === "now") {
+          const list = S.prods
+            .filter((p) => p.track_stock)
+            .sort((a, b) => a.stock - a.min_stock - (b.stock - b.min_stock));
+          const low = list.filter((p) => p.stock <= p.min_stock).length;
+          b.innerHTML = `${low ? `<div class="info" style="margin-bottom:12px">⚠️ <b>${low} menu</b> stok menipis / habis — diurutkan paling atas.</div>` : ""}<div class="card"><div class="tw"><table><tr><th>Menu</th><th>Kategori</th><th class="r">Stok</th><th class="r">Minimum</th><th>Status</th><th></th></tr>
+    ${
+      list
+        .map(
+          (
+            p,
+          ) => `<tr><td><b>${esc(p.name)}</b>${p.active ? "" : ' <span class="badge">nonaktif</span>'}</td><td>${esc((S.cats.find((c) => c.id === p.category_id) || {}).name || "-")}</td><td class="r"><b>${+p.stock}</b></td><td class="r">${+p.min_stock}</td><td>${p.stock <= 0 ? '<span class="badge red">Habis</span>' : p.stock <= p.min_stock ? '<span class="badge warn">Menipis</span>' : '<span class="badge ok">Aman</span>'}</td>
+    <td class="r"><div class="acts" style="justify-content:flex-end"><button class="btn sm" data-act="stk" data-id="${p.id}" data-t="in">＋ Masuk</button><button class="btn ghost sm" data-act="stk" data-id="${p.id}" data-t="waste">Waste</button><button class="btn ghost sm" data-act="stk" data-id="${p.id}" data-t="adjust">Opname</button></div></td></tr>`,
+        )
+        .join("") ||
+      '<tr><td colspan="6" class="empty">Belum ada menu dengan pelacakan stok.</td></tr>'
+    }</table></div></div>`;
+          $("#skx").innerHTML = "";
+        } else if (SK.tab === "mov") {
+          b.innerHTML =
+            dateBar() +
+            '<div class="card"><div class="tw" id="movt"><div class="empty">Memuat…</div></div></div>';
+          $("#skx").innerHTML =
+            '<button class="btn ghost sm" data-act="movx">⬇ Excel</button>';
+          SK.movs = await A.movements(SK.from, SK.to);
+          const t = $("#movt");
+          if (!t) return;
+          t.innerHTML = `<table><tr><th>Waktu</th><th>Menu</th><th>Tipe</th><th class="r">Qty</th><th class="r">Saldo</th><th>Catatan</th></tr>${
+            SK.movs
+              .slice()
+              .reverse()
+              .slice(0, 500)
+              .map(
+                (m) =>
+                  `<tr><td>${fmtDT(m.created_at)}</td><td>${esc(m.product_name)}</td><td><span class="badge ${m.qty > 0 ? "ok" : "warn"}">${{ in: "Masuk", out: "Keluar", sale: "Penjualan", adjust: "Opname", waste: "Waste", void: "Batal" }[m.type]}</span></td><td class="r">${+m.qty > 0 ? "+" : ""}${+m.qty}</td><td class="r">${m.balance_after ?? ""}</td><td>${esc(m.note || "")}</td></tr>`,
+              )
+              .join("") ||
+            '<tr><td colspan="6" class="empty">Tidak ada mutasi pada periode ini.</td></tr>'
+          }</table>`;
+        } else {
+          b.innerHTML =
+            dateBar() +
+            '<div class="card"><div class="tw" id="rept"><div class="empty">Menghitung…</div></div></div>';
+          $("#skx").innerHTML =
+            '<button class="btn ghost sm" data-act="repx">⬇ Excel</button><button class="btn ghost sm" data-act="repp">⬇ PDF</button>';
+          SK.rep = await stockReportData();
+          const t = $("#rept");
+          if (!t) return;
+          t.innerHTML = `<table><tr><th>Menu</th><th class="r">Stok Awal</th><th class="r">Masuk</th><th class="r">Terjual</th><th class="r">Keluar/Waste</th><th class="r">Koreksi</th><th class="r">Stok Akhir</th></tr>${SK.rep.map((r) => `<tr><td><b>${esc(r.name)}</b></td><td class="r">${r.opening}</td><td class="r">${r.in}</td><td class="r">${r.sale}</td><td class="r">${r.out}</td><td class="r">${r.adj}</td><td class="r"><b>${r.closing}</b></td></tr>`).join("")}</table>`;
+        }
+      }
+      async function stockReportData() {
+        const movs = await A.movements(SK.from, ymd()),
+          end = endOf(SK.to);
+        return S.prods
+          .filter((p) => p.track_stock)
+          .map((p) => {
+            const mv = movs.filter((m) => m.product_id === p.id),
+              inr = mv.filter((m) => m.created_at <= end),
+              aft = mv.filter((m) => m.created_at > end);
+            const sum = (a, f) => a.filter(f).reduce((x, m) => x + +m.qty, 0),
+              closing = +p.stock - aft.reduce((x, m) => x + +m.qty, 0),
+              net = inr.reduce((x, m) => x + +m.qty, 0);
+            return {
+              name: p.name,
+              opening: closing - net,
+              in: sum(inr, (m) => m.type === "in"),
+              sale: -sum(inr, (m) => m.type === "sale" || m.type === "void"),
+              out: -sum(inr, (m) => m.type === "out" || m.type === "waste"),
+              adj: sum(inr, (m) => m.type === "adjust"),
+              closing,
+            };
+          });
+      }
+      ACT.movx = () =>
+        exportXlsx(`mutasi-stok_${SK.from}_${SK.to}.xlsx`, {
+          "Mutasi Stok": movRows(SK.movs),
+        });
+      const repObj = () =>
+        SK.rep.map((r) => ({
+          Menu: r.name,
+          StokAwal: r.opening,
+          Masuk: r.in,
+          Terjual: r.sale,
+          KeluarWaste: r.out,
+          Koreksi: r.adj,
+          StokAkhir: r.closing,
+        }));
+      ACT.repx = () =>
+        exportXlsx(`laporan-stok_${SK.from}_${SK.to}.xlsx`, {
+          "Laporan Stok": repObj(),
+        });
+      ACT.repp = () =>
+        exportPdf(
+          `laporan-stok_${SK.from}_${SK.to}.pdf`,
+          `Laporan Stok ${SK.from} s/d ${SK.to}`,
+          [
+            {
+              title: "Pergerakan stok per menu",
+              head: [
+                "Menu",
+                "Stok Awal",
+                "Masuk",
+                "Terjual",
+                "Keluar/Waste",
+                "Koreksi",
+                "Stok Akhir",
+              ],
+              body: SK.rep.map((r) => [
+                r.name,
+                r.opening,
+                r.in,
+                r.sale,
+                r.out,
+                r.adj,
+                r.closing,
+              ]),
+            },
+          ],
+        );
+      const STK_LABEL = {
+        in: "Stok Masuk",
+        waste: "Waste / Rusak / Keluar",
+        adjust: "Opname (stok sebenarnya)",
+      };
+      ACT.stk = (el) => {
+        const p = S.prods.find((x) => x.id === el.dataset.id),
+          t = el.dataset.t;
+        modal(
+          `<h3>${STK_LABEL[t]}</h3><p class="mut sm">${esc(p.name)} · stok saat ini <b>${+p.stock}</b></p><label class="lb">${t === "adjust" ? "Stok sebenarnya" : "Jumlah"}</label><input id="stkq" type="number" min="0" step="any" autofocus><label class="lb">Catatan</label><input id="stkn" placeholder="${t === "in" ? "Mis. belanja supplier" : t === "waste" ? "Mis. tumpah / kadaluarsa" : "Mis. hitung fisik"}">
+  <div class="mf"><button class="btn ghost" data-act="closeModal">Batal</button><button class="btn" data-act="stkok" data-id="${p.id}" data-t="${t}">Simpan</button></div>`,
+          "sm",
+        );
+        setTimeout(() => $("#stkq")?.focus(), 30);
+      };
+      ACT.stkok = async (el) => {
+        const v = $("#stkq").value;
+        if (v === "" || isNaN(+v) || +v < 0)
+          return toast("Isi jumlah dengan benar", "err");
+        await A.adjustStock(
+          el.dataset.id,
+          el.dataset.t,
+          +v,
+          $("#stkn").value.trim(),
+        );
+        closeModal();
+        S.prods = await A.products(true);
+        toast("Stok diperbarui");
+        renderStock();
+      };
+
+      /* ======================== MANAJEMEN MENU (admin) ======================== */
+      let PD = null;
+      async function productsView(el) {
+        S.prods = await A.products(true);
+        S.cats = await A.categories();
+        el.innerHTML = `<div class="page"><div class="ph"><h1>Manajemen Menu</h1><div class="acts"><button class="btn ghost" data-act="catMgr">🏷️ Kategori</button><button class="btn" data-act="pNew">＋ Menu Baru</button></div></div><div class="card"><div class="tw" id="ptab"></div></div></div>`;
+        renderProdTable();
+      }
+      function renderProdTable() {
+        const el = $("#ptab");
+        if (!el) return;
+        el.innerHTML = `<table><tr><th>Menu</th><th>Kategori</th><th class="r">Harga</th><th class="r">Stok</th><th>Varian / Add-On</th><th>Status</th><th></th></tr>${
+          S.prods
+            .map(
+              (
+                p,
+              ) => `<tr><td><b>${p.emoji || catEmoji(p.category_id)} ${esc(p.name)}</b><br><small class="mut">${esc(p.description || "")}</small></td><td>${esc((S.cats.find((c) => c.id === p.category_id) || {}).name || "-")}</td><td class="r">${rp(p.price)}</td><td class="r">${p.track_stock ? +p.stock : "—"}</td>
+  <td>${(p.option_groups || []).map((g) => `<span class="badge">${esc(g.name)}</span>`).join(" ") || '<span class="mut">-</span>'}</td><td><span class="badge ${p.active ? "ok" : ""}">${p.active ? "Aktif" : "Nonaktif"}</span></td>
+  <td class="r"><div class="acts" style="justify-content:flex-end"><button class="btn ghost sm" data-act="pEdit" data-id="${p.id}">Edit</button><button class="btn ghost sm" data-act="pDel" data-id="${p.id}">Hapus</button></div></td></tr>`,
+            )
+            .join("") ||
+          '<tr><td colspan="7" class="empty">Belum ada menu.</td></tr>'
+        }</table>`;
+      }
+      ACT.pNew = () => {
+        PD = {
+          id: uid(),
+          name: "",
+          description: "",
+          price: 0,
+          emoji: "☕",
+          image_url: "",
+          category_id: S.cats[0]?.id || null,
+          option_groups: [],
+          track_stock: true,
+          stock: 0,
+          min_stock: 5,
+          active: true,
+          sort: 0,
+          _init: 0,
+          _new: true,
+        };
+        renderPD();
+      };
+      ACT.pEdit = (el) => {
+        PD = clone(S.prods.find((p) => p.id === el.dataset.id));
+        renderPD();
+      };
+      ACT.pDel = async (el) => {
+        const p = S.prods.find((x) => x.id === el.dataset.id);
+        if (
+          await ask(
+            `Hapus menu <b>${esc(p.name)}</b>? Riwayat pesanan lama tetap tersimpan. (Atau cukup nonaktifkan lewat Edit.)`,
+            "Hapus",
+            true,
+          )
+        ) {
+          await A.deleteProduct(p.id);
+          S.prods = await A.products(true);
+          renderProdTable();
+          toast("Menu dihapus");
+        }
+      };
+      const ogHTML = () =>
+        PD.option_groups
+          .map(
+            (
+              g,
+              gi,
+            ) => `<div class="og"><div class="fr"><div style="flex:1"><label class="lb">Nama grup</label><input data-in="ogf" data-gi="${gi}" data-k="name" value="${esc(g.name)}" placeholder="Ukuran / Gula / Add-On"></div>
+  <div><label class="lb">Tipe</label><select data-in="ogf" data-gi="${gi}" data-k="type"><option value="single" ${g.type !== "multi" ? "selected" : ""}>Pilih satu (varian)</option><option value="multi" ${g.type === "multi" ? "selected" : ""}>Boleh banyak (add-on)</option></select></div>
+  <label class="chk" style="padding-bottom:11px"><input type="checkbox" data-in="ogf" data-gi="${gi}" data-k="required" ${g.required ? "checked" : ""}> Wajib</label><button class="btn ghost sm" style="margin-bottom:4px" data-act="ogDel" data-gi="${gi}">Hapus grup</button></div>
+  ${g.options.map((o, oi) => `<div class="fr" style="margin-top:6px;flex-wrap:nowrap"><div style="flex:1"><input data-in="ogf" data-gi="${gi}" data-oi="${oi}" data-k="name" placeholder="Nama opsi" value="${esc(o.name)}"></div><div style="max-width:130px;min-width:100px"><input type="number" min="0" data-in="ogf" data-gi="${gi}" data-oi="${oi}" data-k="price" placeholder="+Harga" value="${+o.price || ""}"></div><button class="btn ghost sm" data-act="ogOptDel" data-gi="${gi}" data-oi="${oi}">✕</button></div>`).join("")}
+  <button class="btn ghost sm" style="margin-top:8px" data-act="ogOptAdd" data-gi="${gi}">＋ Opsi</button></div>`,
+          )
+          .join("") || '<p class="mut sm">Belum ada varian / add-on.</p>';
+      function renderPD() {
+        modal(
+          `<h3>${PD._new ? "Menu Baru" : "Edit Menu"}</h3>
+  <div class="row2"><div><label class="lb">Nama *</label><input data-in="pd" data-k="name" value="${esc(PD.name)}"></div><div><label class="lb">Kategori</label><select data-in="pd" data-k="category_id"><option value="">— tanpa kategori —</option>${S.cats.map((c) => `<option value="${c.id}" ${PD.category_id === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div></div>
+  <label class="lb">Deskripsi</label><input data-in="pd" data-k="description" value="${esc(PD.description || "")}">
+  <div class="row3"><div><label class="lb">Harga (Rp) *</label><input type="number" min="0" data-in="pd" data-k="price" value="${PD.price}"></div><div><label class="lb">Emoji</label><input data-in="pd" data-k="emoji" value="${esc(PD.emoji || "")}" maxlength="4"></div><div><label class="lb">URL gambar (opsional)</label><input data-in="pd" data-k="image_url" value="${esc(PD.image_url || "")}" placeholder="https://…"></div></div>
+  <div class="row3" style="align-items:end"><label class="chk" style="padding-bottom:11px"><input type="checkbox" data-in="pd" data-k="track_stock" ${PD.track_stock ? "checked" : ""}> Lacak stok</label>
+  ${PD._new ? `<div><label class="lb">Stok awal</label><input type="number" min="0" data-in="pd" data-k="_init" value="${PD._init || 0}"></div>` : `<div><label class="lb">Stok saat ini</label><input value="${+PD.stock}" disabled></div>`}
+  <div><label class="lb">Stok minimum</label><input type="number" min="0" data-in="pd" data-k="min_stock" value="${PD.min_stock}"></div></div>
+  <label class="chk" style="margin-top:10px"><input type="checkbox" data-in="pd" data-k="active" ${PD.active ? "checked" : ""}> Tampilkan di kasir &amp; self-order</label>
+  ${PD._new ? "" : '<p class="mut sm" style="margin-top:4px">Ubah jumlah stok lewat menu Stok (supaya tercatat di riwayat).</p>'}
+  <h4 style="margin:16px 0 8px">Varian &amp; Add-On</h4><div id="og">${ogHTML()}</div><button class="btn ghost sm" data-act="ogAdd">＋ Grup Opsi</button>
+  <div class="mf"><button class="btn ghost" data-act="closeModal">Batal</button><button class="btn" data-act="pSave">Simpan Menu</button></div>`,
+          "wide",
+        );
+      }
+      INP.pd = (el) => {
+        const k = el.dataset.k;
+        PD[k] =
+          el.type === "checkbox"
+            ? el.checked
+            : el.type === "number"
+              ? +el.value || 0
+              : k === "category_id"
+                ? el.value || null
+                : el.value;
+      };
+      INP.ogf = (el) => {
+        const g = PD.option_groups[+el.dataset.gi],
+          k = el.dataset.k;
+        if (el.dataset.oi !== undefined) {
+          g.options[+el.dataset.oi][k] =
+            k === "price" ? +el.value || 0 : el.value;
+        } else g[k] = el.type === "checkbox" ? el.checked : el.value;
+      };
+      const redrawOg = () => {
+        $("#og").innerHTML = ogHTML();
+      };
+      ACT.ogAdd = () => {
+        PD.option_groups.push({
+          name: "",
+          type: "single",
+          required: false,
+          options: [{ name: "", price: 0 }],
+        });
+        redrawOg();
+      };
+      ACT.ogDel = (el) => {
+        PD.option_groups.splice(+el.dataset.gi, 1);
+        redrawOg();
+      };
+      ACT.ogOptAdd = (el) => {
+        PD.option_groups[+el.dataset.gi].options.push({ name: "", price: 0 });
+        redrawOg();
+      };
+      ACT.ogOptDel = (el) => {
+        PD.option_groups[+el.dataset.gi].options.splice(+el.dataset.oi, 1);
+        redrawOg();
+      };
+      ACT.pSave = async () => {
+        if (!PD.name.trim()) return toast("Nama menu wajib diisi", "err");
+        if (PD.price < 0) return toast("Harga tidak valid", "err");
+        const p = clone(PD),
+          init = +p._init || 0,
+          isNew = !!p._new;
+        delete p._init;
+        delete p._new;
+        p.name = p.name.trim();
+        p.option_groups = p.option_groups
+          .map((g) => ({
+            ...g,
+            name: g.name.trim(),
+            options: g.options
+              .filter((o) => o.name.trim())
+              .map((o) => ({ name: o.name.trim(), price: +o.price || 0 })),
+          }))
+          .filter((g) => g.name && g.options.length);
+        if (isNew) p.stock = 0;
+        await A.saveProduct(p);
+        if (isNew && p.track_stock && init > 0)
+          await A.adjustStock(p.id, "in", init, "Stok awal");
+        closeModal();
+        S.prods = await A.products(true);
+        renderProdTable();
+        toast("Menu disimpan");
+      };
+      ACT.catMgr = () => {
+        modal(
+          `<h3>Kategori Menu</h3><div id="crows">${S.cats.map(catRow).join("")}</div><button class="btn ghost sm" data-act="catAdd">＋ Kategori</button><div class="mf"><button class="btn ghost" data-act="closeModal">Batal</button><button class="btn" data-act="catSave">Simpan</button></div>`,
+          "sm",
+        );
+        window._catDel = [];
+      };
+      const catRow = (c) =>
+        `<div class="fr crow" data-cid="${c.id}" style="flex-wrap:nowrap;margin-bottom:6px"><div style="max-width:70px"><input class="ce" value="${esc(c.emoji || "")}" maxlength="4"></div><div style="flex:1"><input class="cn" value="${esc(c.name)}" placeholder="Nama kategori"></div><button class="btn ghost sm" data-act="catDel">✕</button></div>`;
+      ACT.catAdd = () => {
+        $("#crows").insertAdjacentHTML(
+          "beforeend",
+          catRow({ id: uid(), name: "", emoji: "🍽️" }),
+        );
+      };
+      ACT.catDel = (el) => {
+        const r = el.closest(".crow");
+        if (S.cats.some((c) => c.id === r.dataset.cid))
+          window._catDel.push(r.dataset.cid);
+        r.remove();
+      };
+      ACT.catSave = async () => {
+        for (const id of window._catDel) await A.deleteCategory(id);
+        let i = 0;
+        for (const r of $$(".crow")) {
+          const name = $(".cn", r).value.trim();
+          if (name)
+            await A.saveCategory({
+              id: r.dataset.cid,
+              name,
+              emoji: $(".ce", r).value.trim(),
+              sort: i++,
+            });
+        }
+        closeModal();
+        S.cats = await A.categories();
+        S.prods = await A.products(true);
+        renderProdTable();
+        toast("Kategori disimpan");
+      };
+
+      /* ======================== LAPORAN PENJUALAN ======================== */
+      const RP = { from: "", to: "", orders: [], g: null };
+      async function reportsView(el) {
+        const d = ymd();
+        RP.from ||= d.slice(0, 7) + "-01";
+        RP.to ||= d;
+        el.innerHTML = `<div class="page"><div class="ph"><h1>Laporan Penjualan</h1><div class="acts"><button class="btn ghost sm" data-act="rpx">⬇ Excel</button><button class="btn ghost sm" data-act="rpp">⬇ PDF</button></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="fr"><div><label class="lb">Dari</label><input type="date" data-in="rfrom" value="${RP.from}"></div><div><label class="lb">Sampai</label><input type="date" data-in="rto" value="${RP.to}"></div><button class="btn" data-act="rpload">Tampilkan</button>
+  <button class="btn ghost sm" data-act="rpre" data-p="today">Hari ini</button><button class="btn ghost sm" data-act="rpre" data-p="7">7 hari</button><button class="btn ghost sm" data-act="rpre" data-p="month">Bulan ini</button><button class="btn ghost sm" data-act="rpre" data-p="last">Bulan lalu</button></div></div><div id="rpb"><div class="empty">Memuat…</div></div></div>`;
+        await loadReport();
+      }
+      INP.rfrom = (el) => {
+        RP.from = el.value;
+      };
+      INP.rto = (el) => {
+        RP.to = el.value;
+      };
+      ACT.rpre = (el) => {
+        const d = ymd(),
+          p = el.dataset.p;
+        if (p === "today") {
+          RP.from = RP.to = d;
+        } else if (p === "7") {
+          RP.to = d;
+          RP.from = ymd(new Date(Date.now() - 6 * 864e5));
+        } else if (p === "month") {
+          RP.from = d.slice(0, 7) + "-01";
+          RP.to = d;
+        } else {
+          const l = ymd(
+            new Date(new Date(d.slice(0, 7) + "-01T12:00:00+07:00") - 864e5),
+          );
+          RP.from = l.slice(0, 7) + "-01";
+          RP.to = monthEnd(l.slice(0, 7));
+        }
+        $$("[data-in=rfrom]")[0].value = RP.from;
+        $$("[data-in=rto]")[0].value = RP.to;
+        return loadReport();
+      };
+      ACT.rpload = () => loadReport();
+      async function loadReport() {
+        if (RP.from > RP.to)
+          return toast("Tanggal awal melebihi tanggal akhir", "err");
+        const b = $("#rpb");
+        if (b) b.innerHTML = '<div class="empty">Memuat…</div>';
+        RP.orders = await A.ordersRange(RP.from, RP.to);
+        RP.g = aggregate(RP.orders);
+        renderReport();
+      }
+      function renderReport() {
+        const g = RP.g,
+          b = $("#rpb");
+        if (!b) return;
+        const days = Object.keys(g.byDay).sort(),
+          max = Math.max(1, ...days.map((d) => g.byDay[d].net)),
+          top = topProducts(g, 10),
+          mx = Math.max(1, ...top.map((t) => t.qty)),
+          methods = Object.entries(g.byMethod).sort((a, b) => b[1] - a[1]),
+          mmx = Math.max(1, ...methods.map((m) => m[1]));
+        b.innerHTML = `<div class="kpis"><div class="kpi g"><small>Penjualan Bersih</small><b>${rp(g.net)}</b></div><div class="kpi"><small>Transaksi</small><b>${g.orders}</b></div><div class="kpi"><small>Item Terjual</small><b>${g.items}</b></div><div class="kpi"><small>Rata-rata / Transaksi</small><b>${rp(g.orders ? g.net / g.orders : 0)}</b></div><div class="kpi"><small>Diskon</small><b>${rp(g.discount)}</b></div><div class="kpi"><small>Pajak</small><b>${rp(g.tax)}</b></div><div class="kpi"><small>Dibatalkan</small><b>${g.cancelled}</b></div></div>
+  <div class="grid2"><div class="card"><h3>Penjualan Harian</h3>${days.length ? `<div class="bars">${days.map((d) => `<div title="${d}: ${rp(g.byDay[d].net)}"><i style="height:${Math.max(2, (g.byDay[d].net / max) * 100)}%"></i><small>${d.slice(8)}</small></div>`).join("")}</div>` : '<div class="empty">Belum ada transaksi lunas pada periode ini.</div>'}</div>
+  <div class="card"><h3>Metode Pembayaran</h3>${methods.map(([m, v]) => `<div class="hb"><span>${PM[m] || m}</span><i style="width:${(v / mmx) * 100}%"></i><b>${rp(v)}</b></div>`).join("") || '<div class="empty">—</div>'}<h3 style="margin-top:16px">Sumber Pesanan</h3>${
+    Object.entries(g.bySource)
+      .map(
+        ([s, n]) =>
+          `<div class="hb"><span>${SRC[s]}</span><i style="width:${(n / g.orders) * 100}%"></i><b>${n}</b></div>`,
+      )
+      .join("") || '<div class="empty">—</div>'
+  }</div></div>
+  <div class="grid2" style="margin-top:16px"><div class="card"><h3>Menu Terlaris</h3>${top.map((t) => `<div class="hb"><span title="${esc(t.name)}">${esc(t.name)}</span><i style="width:${(t.qty / mx) * 100}%"></i><b>${t.qty}×</b></div>`).join("") || '<div class="empty">—</div>'}</div>
+  <div class="card"><h3>Transaksi (${RP.orders.length})</h3><div class="tw" style="max-height:340px"><table><tr><th>Kode</th><th>Waktu</th><th>Metode</th><th>Status</th><th class="r">Total</th></tr>${
+    RP.orders
+      .slice(-200)
+      .reverse()
+      .map(
+        (o) =>
+          `<tr><td><b>${esc(o.order_code)}</b></td><td>${fmtDT(o.created_at)}</td><td>${PM[o.payment_method] || "-"}</td><td><span class="badge ${o.status === "cancelled" ? "red" : o.payment_status === "paid" ? "ok" : "warn"}">${o.status === "cancelled" ? "Batal" : o.payment_status === "paid" ? "Lunas" : "Belum"}</span></td><td class="r">${rp(o.total)}</td></tr>`,
+      )
+      .join("") || '<tr><td colspan="5" class="empty">Kosong</td></tr>'
+  }</table></div></div></div>`;
+      }
+      const summaryRows = (g) => [
+        ["Periode", `${RP.from} s/d ${RP.to}`],
+        ["Penjualan Bersih", g.net],
+        ["Penjualan Kotor", g.gross],
+        ["Diskon", g.discount],
+        ["Pajak", g.tax],
+        ["Transaksi", g.orders],
+        ["Item Terjual", g.items],
+        ["Dibatalkan", g.cancelled],
+      ];
+      ACT.rpx = () => {
+        const g = RP.g;
+        if (!g) return;
+        exportXlsx(`laporan-penjualan_${RP.from}_${RP.to}.xlsx`, {
+          Ringkasan: summaryRows(g).map(([Keterangan, Nilai]) => ({
+            Keterangan,
+            Nilai,
+          })),
+          Harian: Object.keys(g.byDay)
+            .sort()
+            .map((d) => ({
+              Tanggal: d,
+              Transaksi: g.byDay[d].orders,
+              Penjualan: g.byDay[d].net,
+            })),
+          Metode: Object.entries(g.byMethod).map(([m, v]) => ({
+            Metode: PM[m] || m,
+            Total: v,
+          })),
+          Produk: Object.entries(g.byProduct)
+            .map(([Produk, v]) => ({
+              Produk,
+              Qty: v.qty,
+              Pendapatan: v.revenue,
+            }))
+            .sort((a, b) => b.Qty - a.Qty),
+          Transaksi: orderRows(RP.orders),
+          Item: itemRows(RP.orders),
+        });
+      };
+      ACT.rpp = () => {
+        const g = RP.g;
+        if (!g) return;
+        exportPdf(
+          `laporan-penjualan_${RP.from}_${RP.to}.pdf`,
+          `Laporan Penjualan ${RP.from} s/d ${RP.to}`,
+          [
+            {
+              title: "Ringkasan",
+              head: ["Keterangan", "Nilai"],
+              body: summaryRows(g).map(([k, v]) => [
+                k,
+                typeof v === "number" && /Penjualan|Diskon|Pajak/.test(k)
+                  ? rp(v)
+                  : v,
+              ]),
+            },
+            {
+              title: "Penjualan Harian",
+              head: ["Tanggal", "Transaksi", "Penjualan"],
+              body: Object.keys(g.byDay)
+                .sort()
+                .map((d) => [d, g.byDay[d].orders, rp(g.byDay[d].net)]),
+            },
+            {
+              title: "Metode Pembayaran",
+              head: ["Metode", "Total"],
+              body: Object.entries(g.byMethod).map(([m, v]) => [
+                PM[m] || m,
+                rp(v),
+              ]),
+            },
+            {
+              title: "Menu Terlaris",
+              head: ["Menu", "Qty", "Pendapatan"],
+              body: topProducts(g, 20).map((t) => [
+                t.name,
+                t.qty,
+                rp(t.revenue),
+              ]),
+            },
+            {
+              title: "Daftar Transaksi",
+              head: ["Kode", "Waktu", "Sumber", "Metode", "Status", "Total"],
+              body: RP.orders.map((o) => [
+                o.order_code,
+                fmtDT(o.created_at),
+                SRC[o.source],
+                PM[o.payment_method] || "-",
+                o.status === "cancelled"
+                  ? "Batal"
+                  : o.payment_status === "paid"
+                    ? "Lunas"
+                    : "Belum",
+                rp(o.total),
+              ]),
+            },
+          ],
+        );
+      };
+
+      /* ======================== MONTH END ======================== */
+      const MO = { m: "", rows: [], prev: null };
+      async function monthView(el) {
+        MO.m ||= ymd().slice(0, 7);
+        el.innerHTML = `<div class="page"><div class="ph"><h1>Month End &amp; Arsip</h1><div class="acts"><button class="btn ghost sm" data-act="mox">⬇ Rekap Excel</button><button class="btn ghost sm" data-act="mop">⬇ Rekap PDF</button></div></div>
+  <div class="info" style="margin-bottom:14px"><b>Alur akhir bulan:</b> ① Tutup buku → rekap bulan tersimpan di tabel <i>monthly_sales_summary</i>. ② Unduh arsip detail (Excel + JSON). ③ Bersihkan data detail bulan itu dari database agar Supabase tetap ringan — <b>rekap bulanan tidak ikut terhapus</b>.</div>
+  <div class="card" style="margin-bottom:14px"><div class="fr"><div><label class="lb">Bulan</label><input type="month" data-in="mom" value="${MO.m}"></div><button class="btn ghost" data-act="mopre">Lihat Pratinjau</button><button class="btn" data-act="moclose">🔒 Tutup Buku &amp; Simpan Rekap</button></div><div id="mopv" style="margin-top:14px"></div></div>
+  <div class="card"><h3 style="margin-bottom:10px">Rekap Penjualan Bulanan</h3><div class="tw" id="motab"></div></div></div>`;
+        await loadMonthly();
+        await previewMonth();
+      }
+      INP.mom = (el) => {
+        MO.m = el.value;
+      };
+      async function loadMonthly() {
+        MO.rows = await A.monthly();
+        renderMonthly();
+      }
+      function renderMonthly() {
+        const el = $("#motab");
+        if (!el) return;
+        const cur = ymd().slice(0, 7) + "-01";
+        el.innerHTML = `<table><tr><th>Bulan</th><th class="r">Transaksi</th><th class="r">Item</th><th class="r">Kotor</th><th class="r">Diskon</th><th class="r">Pajak</th><th class="r">Bersih</th><th class="r">Tunai</th><th class="r">Cashless</th><th>Status</th><th></th></tr>
+  ${
+    MO.rows
+      .map(
+        (
+          r,
+        ) => `<tr><td><b>${monthName(r.month)}</b></td><td class="r">${r.total_orders}</td><td class="r">${r.items_sold}</td><td class="r">${rp(r.gross_sales)}</td><td class="r">${rp(r.discount_total)}</td><td class="r">${rp(r.tax_total)}</td><td class="r"><b>${rp(r.net_sales)}</b></td><td class="r">${rp(r.cash_total)}</td><td class="r">${rp(r.cashless_total)}</td><td>${r.archived ? '<span class="badge gold">Diarsipkan</span>' : '<span class="badge ok">Tersimpan</span>'}</td>
+  <td class="r"><div class="acts" style="justify-content:flex-end">${r.archived ? "" : `<button class="btn ghost sm" data-act="moarc" data-m="${r.month}">⬇ Arsip</button>${r.month < cur ? `<button class="btn ghost sm" data-act="mopurge" data-m="${r.month}">🧹 Bersihkan</button>` : ""}`}</div></td></tr>`,
+      )
+      .join("") ||
+    '<tr><td colspan="11" class="empty">Belum ada rekap. Pilih bulan lalu klik “Tutup Buku”.</td></tr>'
+  }</table>`;
+      }
+      async function previewMonth() {
+        const el = $("#mopv");
+        if (!el || !MO.m) return;
+        el.innerHTML = '<div class="empty">Menghitung…</div>';
+        const os = await A.ordersRange(MO.m + "-01", monthEnd(MO.m)),
+          g = aggregate(os);
+        MO.prev = g;
+        el.innerHTML = os.length
+          ? `<div class="kpis" style="margin:0"><div class="kpi g"><small>Penjualan Bersih ${monthName(MO.m)}</small><b>${rp(g.net)}</b></div><div class="kpi"><small>Transaksi</small><b>${g.orders}</b></div><div class="kpi"><small>Item</small><b>${g.items}</b></div><div class="kpi"><small>Tunai</small><b>${rp(g.byMethod.cash || 0)}</b></div><div class="kpi"><small>Cashless</small><b>${rp(g.net - (g.byMethod.cash || 0))}</b></div></div>`
+          : '<p class="mut">Tidak ada data detail untuk bulan ini (mungkin sudah dibersihkan, rekap tetap ada di tabel).</p>';
+      }
+      ACT.mopre = () => previewMonth();
+      ACT.moclose = async () => {
+        if (!MO.m) return toast("Pilih bulan", "err");
+        if (
+          !(await ask(
+            `Simpan rekap penjualan <b>${monthName(MO.m)}</b>? Jika sudah pernah, rekap akan dihitung ulang.`,
+            "Tutup Buku",
+          ))
+        )
+          return;
+        await A.closeMonth(MO.m + "-01");
+        toast("Rekap bulanan tersimpan");
+        await loadMonthly();
+      };
+      ACT.mox = () =>
+        exportXlsx("rekap-penjualan-bulanan.xlsx", {
+          "Rekap Bulanan": MO.rows.map(monthXlsxRow),
+          "Menu Terlaris": MO.rows.flatMap((r) =>
+            (r.top_products || []).map((t) => ({
+              Bulan: monthName(r.month),
+              Menu: t.name,
+              Qty: t.qty,
+              Pendapatan: +t.revenue,
+            })),
+          ),
+        });
+      ACT.mop = () =>
+        exportPdf("rekap-penjualan-bulanan.pdf", "Rekap Penjualan Bulanan", [
+          {
+            title: "Rekap per bulan",
+            head: [
+              "Bulan",
+              "Transaksi",
+              "Item",
+              "Kotor",
+              "Diskon",
+              "Pajak",
+              "Bersih",
+              "Tunai",
+              "Cashless",
+            ],
+            body: MO.rows.map((r) => [
+              monthName(r.month),
+              r.total_orders,
+              r.items_sold,
+              rp(r.gross_sales),
+              rp(r.discount_total),
+              rp(r.tax_total),
+              rp(r.net_sales),
+              rp(r.cash_total),
+              rp(r.cashless_total),
+            ]),
+          },
+        ]);
+      ACT.moarc = async (el) => {
+        const m = el.dataset.m.slice(0, 7);
+        el.disabled = true;
+        try {
+          const [os, mv] = await Promise.all([
+            A.ordersRange(m + "-01", monthEnd(m)),
+            A.movements(m + "-01", monthEnd(m)),
+          ]);
+          const row = MO.rows.find((r) => r.month.slice(0, 7) === m);
+          exportXlsx(`arsip-${m}.xlsx`, {
+            Rekap: row ? [monthXlsxRow(row)] : [],
+            Transaksi: orderRows(os),
+            Item: itemRows(os),
+            "Mutasi Stok": movRows(mv),
+          });
+          download(
+            `arsip-${m}.json`,
+            new Blob(
+              [
+                JSON.stringify(
+                  { month: m, rekap: row, orders: os, stock_movements: mv },
+                  null,
+                  1,
+                ),
+              ],
+              { type: "application/json" },
+            ),
+          );
+          toast(`Arsip ${monthName(m)}: ${os.length} pesanan diunduh`);
+        } finally {
+          el.disabled = false;
+        }
+      };
+      ACT.mopurge = (el) => {
+        const m = el.dataset.m.slice(0, 7);
+        modal(
+          `<h3>Bersihkan data detail ${monthName(m)}</h3><p class="mut sm">Menghapus <b>semua pesanan, item pesanan &amp; mutasi stok</b> bulan ini dari database. Rekap bulanan tetap tersimpan. <b>Tidak bisa dibatalkan.</b></p>
+  <label class="chk" style="margin-top:12px"><input type="checkbox" id="pgc"> Saya sudah mengunduh file arsip (Excel + JSON) bulan ini</label><label class="lb">Ketik <b>HAPUS</b> untuk melanjutkan</label><input id="pgt" autocomplete="off">
+  <div class="mf"><button class="btn ghost" data-act="closeModal">Batal</button><button class="btn red" data-act="mopurgeok" data-m="${m}">Bersihkan</button></div>`,
+          "sm",
+        );
+      };
+      ACT.mopurgeok = async (el) => {
+        if (!$("#pgc").checked || $("#pgt").value.trim() !== "HAPUS")
+          return toast("Centang konfirmasi arsip dan ketik HAPUS", "err");
+        el.disabled = true;
+        const r = await A.purgeMonth(el.dataset.m + "-01");
+        closeModal();
+        toast(`Dibersihkan: ${r.orders} pesanan, ${r.movements} mutasi stok`);
+        await loadMonthly();
+        await previewMonth();
+      };
+
+      /* ======================== PENGATURAN & PENGGUNA ======================== */
+      async function settingsView(el) {
+        S.settings = (await A.settings()) || S.settings;
+        const users = await A.profiles();
+        const base = location.origin + location.pathname;
+        el.innerHTML = `<div class="page"><div class="ph"><h1>Pengaturan</h1></div><div class="grid2"><div class="card"><h3>Toko &amp; Struk</h3>
+  <label class="lb">Nama toko</label><input data-in="set" data-k="store_name" value="${esc(S.settings.store_name)}"><label class="lb">Alamat (di struk)</label><input data-in="set" data-k="address" value="${esc(S.settings.address || "")}">
+  <div class="row2"><div><label class="lb">Pajak (%)</label><input type="number" min="0" step="0.5" data-in="set" data-k="tax_percent" value="${S.settings.tax_percent}"></div></div>
+  <label class="lb">Teks bawah struk</label><input data-in="set" data-k="receipt_footer" value="${esc(S.settings.receipt_footer || "")}">
+  <div class="mf" style="justify-content:flex-start"><button class="btn" data-act="setSave">Simpan</button></div></div>
+  <div class="card"><h3>Link Pelanggan</h3><label class="lb">Self-Order / Pre-Order (untuk QR code)</label><input readonly value="${esc(base + "?mode=self")}" onfocus="this.select()"><label class="lb">Layar Antrean (TV / tablet)</label><input readonly value="${esc(base + "?mode=display")}" onfocus="this.select()">
+  <p class="mut sm" style="margin-top:10px">Pesanan self-order masuk ke Antrean &amp; Dapur dengan status “Belum bayar”; kasir menerima pembayaran saat pelanggan mengambil.</p></div></div>
+  <div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Pengguna</h3><div class="tw"><table><tr><th>Username</th><th>Nama</th><th>Peran</th><th>Aktif</th></tr>${users.map((u) => `<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.full_name || "")}</td><td><select style="max-width:140px" data-in="usr" data-id="${u.id}" data-k="role"><option value="kasir" ${u.role === "kasir" ? "selected" : ""}>Kasir</option><option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option></select></td><td><input type="checkbox" data-in="usr" data-id="${u.id}" data-k="active" ${u.active ? "checked" : ""}></td></tr>`).join("")}</table></div>
+  <p class="mut sm" style="margin-top:10px">${DEMO ? "Mode demo: akun admin / kasir bawaan." : "Tambah kasir baru di Supabase → Authentication → Users → Add user (email: <b>username" + EMAIL_DOMAIN + "</b>), lalu atur perannya di sini."}</p></div></div>`;
+      }
+      INP.set = (el) => {
+        S.settings[el.dataset.k] =
+          el.type === "number" ? +el.value || 0 : el.value;
+      };
+      ACT.setSave = async () => {
+        const { store_name, address, tax_percent, receipt_footer } = S.settings;
+        await A.saveSettings({
+          store_name,
+          address,
+          tax_percent,
+          receipt_footer,
+        });
+        toast("Pengaturan disimpan");
+      };
+      INP.usr = guard(async (el) => {
+        const id = el.dataset.id,
+          k = el.dataset.k,
+          v = el.type === "checkbox" ? el.checked : el.value;
+        if (
+          id === S.user.id &&
+          ((k === "active" && !v) || (k === "role" && v !== "admin"))
+        ) {
+          el.type === "checkbox" ? (el.checked = true) : (el.value = "admin");
+          throw new Error("Tidak bisa menurunkan / menonaktifkan akun sendiri");
+        }
+        await A.saveProfile(id, { [k]: v });
+        toast("Pengguna diperbarui");
+      });
+
+      /* ======================== LOGIN, SHELL, BOOT ======================== */
+      function loginPage() {
+        S.mode = "login";
+        $("#root").innerHTML =
+          `<div class="login"><div class="lcard"><div class="brand">Green<br>Grounds<br>Coffee</div><p class="mut" style="margin:10px 0 18px">Point of Sale · Take Away</p>
+  ${DEMO ? '<div class="info" style="margin-bottom:14px"><b>Mode Demo</b> — data tersimpan di browser ini.<br>Admin: <b>admin</b> / admin123<br>Kasir: <b>kasir</b> / kasir123<br><span class="mut">Isi SUPABASE_URL &amp; ANON_KEY di file untuk memakai database sungguhan.</span></div>' : ""}
+  <label class="lb">Username</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"><label class="lb">Password</label><input id="lp" type="password" autocomplete="current-password">
+  <button class="btn block" style="margin-top:16px" data-act="login">Masuk</button></div></div>`;
+        $("#lu").focus();
+        $("#lu").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") $("#lp").focus();
+        });
+        $("#lp").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") guard(ACT.login)($(".lcard .btn"));
+        });
+      }
+      ACT.login = async (el) => {
+        const u = $("#lu").value.trim(),
+          p = $("#lp").value;
+        if (!u || !p) return toast("Isi username & password", "err");
+        el.disabled = true;
+        try {
+          S.user = await A.login(u, p);
+        } catch (e) {
+          el.disabled = false;
+          throw e;
+        }
+        await startApp();
+      };
+      ACT.logout = async () => {
+        await A.logout();
+        S.user = null;
+        resetCart();
+        clearInterval(S.timer);
+        loginPage();
+      };
+
+      const NAV = [
+        ["pos", "🧾", "Kasir", "ak"],
+        ["queue", "🔢", "Antrean", "ak"],
+        ["kds", "👨‍🍳", "Dapur", "ak"],
+        ["stock", "📦", "Stok", "ak"],
+        ["products", "☕", "Menu", "a"],
+        ["reports", "📊", "Laporan", "a"],
+        ["month", "🗓️", "Month End", "a"],
+        ["settings", "⚙️", "Atur", "a"],
+      ];
+      const VIEWS = {
+        pos: posView,
+        queue: queueView,
+        kds: kdsView,
+        stock: stockView,
+        products: productsView,
+        reports: reportsView,
+        month: monthView,
+        settings: settingsView,
+      };
+      ACT.nav = (el) => go(el.dataset.v);
+      function go(v) {
+        clearInterval(S.timer);
+        S.timer = null;
+        S.view = v;
+        $$(".side button[data-v]").forEach((b) =>
+          b.classList.toggle("on", b.dataset.v === v),
+        );
+        const el = $("#main");
+        el.scrollTop = 0;
+        guard(VIEWS[v])(el);
+      }
+      async function startApp() {
+        S.mode = "app";
+        [S.cats, S.prods, S.settings] = await Promise.all([
+          A.categories(),
+          A.products(true),
+          A.settings().then((s) => s || S.settings),
+        ]);
+        const role = S.user.role === "admin" ? "a" : "k";
+        $("#root").innerHTML =
+          `<div class="app"><nav class="side"><div class="logo">GG</div>${NAV.filter(
+            (n) => n[3].includes(role),
+          )
+            .map(
+              (n) =>
+                `<button data-act="nav" data-v="${n[0]}"><i>${n[1]}</i><span>${n[2]}</span></button>`,
+            )
+            .join(
+              "",
+            )}<div class="sp"></div><button data-act="logout" title="${esc(S.user.full_name || S.user.username)} (${S.user.role})"><i>🚪</i><span>Keluar</span></button></nav><main id="main"></main></div>`;
+        if (!startApp.subscribed) {
+          A.subscribe();
+          startApp.subscribed = true;
+        }
+        go("pos");
+      }
+      let rtTimer = null;
+      bus.on((t) => {
+        clearTimeout(rtTimer);
+        rtTimer = setTimeout(async () => {
+          if (S.mode !== "app") return;
+          try {
+            if (t === "orders" && ["queue", "kds"].includes(S.view))
+              await reloadOrders();
+            if (t === "products" && ["pos", "stock"].includes(S.view)) {
+              S.prods = await A.products(true);
+              S.view === "pos" ? renderGrid() : renderStock();
+            }
+          } catch (e) {
+            console.error(e);
+          }
+        }, 250);
+      });
+
+      async function boot() {
+        const mode = new URLSearchParams(location.search).get("mode");
+        try {
+          const s = await A.settings();
+          if (s) S.settings = s;
+        } catch {}
+        document.title = S.settings.store_name + " POS";
+        if (mode === "self") return selfOrderPage();
+        if (mode === "display") return displayPage();
+        try {
+          S.user = await A.session();
+        } catch {
+          S.user = null;
+        }
+        S.user ? startApp() : loginPage();
+      }
+
+      boot();
+    </script>
+  </body>
+</html>
