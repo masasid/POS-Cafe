@@ -3980,7 +3980,7 @@
       function loginPage() {
         S.mode = "login";
         $("#root").innerHTML =
-          `<div class="login"><div class="lcard"><div class="brand">Green<br>Grounds<br>Coffee</div><p class="mut" style="margin:10px 0 18px">Point Of Sales · Take Away</p>
+          `<div class="login"><div class="lcard"><div class="brand">Masasid<br>Coffee</div><p class="mut" style="margin:10px 0 18px">Point Of Sales · Take Away</p>
   ${DEMO ? '<div class="info" style="margin-bottom:14px"><b>Mode Demo</b> — data tersimpan di browser ini.<br>Admin: <b>admin</b> / admin123<br>Kasir: <b>kasir</b> / kasir123<br><span class="mut">Isi SUPABASE_URL &amp; ANON_KEY di file untuk memakai database sungguhan.</span></div>' : ""}
   <label class="lb">Username</label><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false"><label class="lb">Password</label><input id="lp" type="password" autocomplete="current-password">
   <button class="btn block" style="margin-top:16px" data-act="login">Masuk</button></div></div>`;
@@ -4054,7 +4054,7 @@
         ]);
         const role = S.user.role === "admin" ? "a" : "k";
         $("#root").innerHTML =
-          `<div class="app"><nav class="side"><div class="logo">GG</div>${NAV.filter(
+          `<div class="app"><nav class="side"><div class="logo">MC</div>${NAV.filter(
             (n) => n[3].includes(role),
           )
             .map(
