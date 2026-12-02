@@ -896,6 +896,23 @@
         }
         DB.orders = all.map((o) => mapO(o));
       }
+      async function loadSummary() {
+        const d = await ck(
+          sb
+            .from("monthly_sales_summary")
+            .select("*")
+            .order("month", { ascending: false }),
+        );
+        MS = d.map((x) => ({
+          m: x.month.slice(0, 7),
+          n: x.total_orders,
+          batal: x.cancelled_orders,
+          qty: x.items_sold,
+          total: +x.total_sales,
+          closed: x.closed_at,
+          arch: x.archived,
+        }));
+      }
       async function loadUsers() {
         const d = await ck(sb.from("profiles").select("*").order("created_at"));
         DB.users = d.map((u) => ({
@@ -908,7 +925,10 @@
       }
       let CH = null,
         _rt,
-        _ps;
+        _ps,
+        MS = [],
+        MC = null,
+        MX = null;
       function subscribe() {
         if (CH) return;
         const f = () => {
@@ -944,7 +964,12 @@
       }
       async function reloadAll() {
         try {
-          await Promise.all([loadSettings(), loadProducts(), loadOrders()]);
+          await Promise.all([
+            loadSettings(),
+            loadProducts(),
+            loadOrders(),
+            loadSummary().catch(() => {}),
+          ]);
           render();
           toast("Data dimuat ulang");
         } catch (e) {
@@ -1023,7 +1048,12 @@
             name: p.full_name || p.username,
             role: p.role,
           };
-          await Promise.all([loadSettings(), loadProducts(), loadOrders()]);
+          await Promise.all([
+            loadSettings(),
+            loadProducts(),
+            loadOrders(),
+            loadSummary().catch(() => {}),
+          ]);
           tab = "pos";
           subscribe();
           render();
@@ -1519,15 +1549,17 @@
       function reportView() {
         const T = agg(DB.orders.filter((o) => o.day == today())),
           All = agg(DB.orders),
+          AR = MS.filter((x) => x.arch).reduce((a, x) => a + x.total, 0),
           P = perAgg(),
           act = DB.orders.filter(
             (o) => o.status == "baru" || o.status == "siap",
           ).length;
         $("#view").innerHTML =
-          `<div class="pg"><div class="stats"><div class="stat s1"><small>Penjualan hari ini</small><b>${rp(T.total)}</b><span>${T.n} pesanan hari ini</span></div><div class="stat s2"><small>Total semua penjualan</small><b>${rp(All.total)}</b><span>tidak termasuk batal</span></div><div class="stat s3"><small>Item terjual hari ini</small><b>${T.qty}</b><span>pcs / porsi</span></div><div class="stat s4"><small>Pesanan aktif</small><b>${act}</b><span>belum selesai</span></div></div>
+          `<div class="pg"><div class="stats"><div class="stat s1"><small>Penjualan hari ini</small><b>${rp(T.total)}</b><span>${T.n} pesanan hari ini</span></div><div class="stat s2"><small>Total semua penjualan</small><b>${rp(All.total + AR)}</b><span>tidak termasuk batal</span></div><div class="stat s3"><small>Item terjual hari ini</small><b>${T.qty}</b><span>pcs / porsi</span></div><div class="stat s4"><small>Pesanan aktif</small><b>${act}</b><span>belum selesai</span></div></div>
 <div class="sec"><h3>Periode laporan</h3><div class="chips" style="margin:0">${PER.map(([k, l]) => `<button class="chip ${RP == k ? "on" : ""}" onclick="RP='${k}';reportView()">${l}</button>`).join("")}</div></div>
 <div class="sec"><h3>💬 Kirim laporan ke WhatsApp</h3><p class="mut" style="margin:0">Nomor tujuan: <b>${DB.settings.wa ? esc(DB.settings.wa) : "belum diatur (Pengaturan → Umum)"}</b></p><pre class="wp">${esc(waText(P))}</pre><div class="row2" style="margin-top:0"><button class="btn wa" onclick="sendWA()">Kirim ke WhatsApp</button><button class="btn ghost" onclick="copyRep()">Salin teks</button></div></div>
 <div class="sec"><h3>⬇ Ekspor laporan</h3><div class="row2" style="margin-top:0;flex-wrap:wrap"><button class="btn" onclick="expSales()">Penjualan .xlsx</button><button class="btn" onclick="expItems()">Produk .xlsx</button><button class="btn ghost" onclick="expPdf()">Laporan PDF</button></div></div>
+${MS.length ? `<div class="sec"><h3>📒 Rekap bulanan</h3><table class="tbl"><tr><th>Bulan</th><th>Pesanan</th><th>Item</th><th>Total</th></tr>${MS.map((x) => `<tr><td>${x.m}</td><td>${x.n}</td><td>${x.qty}</td><td>${rp(x.total)}</td></tr>`).join("")}</table></div>` : ""}
 <div class="sec"><h3>🥟 Produk terjual</h3><p class="mut" style="margin:0 0 8px">${perLbl()}</p><table class="tbl"><tr><th>Produk</th><th>Harga</th><th>Terjual</th></tr>${P.list.map((x) => `<tr><td><b>${esc(x.name)}</b><br><small>${esc(x.label)}</small></td><td>${rp(x.price)}</td><td><b>${x.qty}</b></td></tr>`).join("") || '<tr><td colspan="3" class="mut">Belum ada penjualan.</td></tr>'}</table></div></div>`;
       }
       function waText(P) {
@@ -1758,6 +1790,124 @@
         pushSet();
         live ? pv() : printerTab();
       }
+      const prevM = () => dayAdd(today().slice(0, 7) + "-01", -1).slice(0, 7);
+      const monthOpts = (sel) => {
+        const s = new Set([today().slice(0, 7), prevM()]);
+        DB.orders.forEach((o) => s.add(o.day.slice(0, 7)));
+        MS.forEach((x) => s.add(x.m));
+        return [...s]
+          .sort()
+          .reverse()
+          .map((m) => `<option ${m == sel ? "selected" : ""}>${m}</option>`)
+          .join("");
+      };
+      const monthOrders = (m) =>
+        DB.orders
+          .filter((o) => o.day.slice(0, 7) == m)
+          .slice()
+          .reverse();
+      function monthEnd() {
+        if (!$("#mend")) return;
+        MC = MC || prevM();
+        MX = MX || prevM();
+        $("#mend").innerHTML =
+          `<div class="sec" style="margin-top:16px"><h3>📒 Month End — Tutup Buku</h3><div class="row2" style="margin-top:0"><select onchange="MC=this.value">${monthOpts(MC)}</select><button class="btn" onclick="closeM()">Tutup Buku</button></div><p class="mut sm">Tutup Buku menyimpan rekap ke tabel <b>monthly_sales_summary</b>. Rekap tidak ikut terhapus saat data detail dibersihkan.</p><table class="tbl"><tr><th>Bulan</th><th>Pesanan</th><th>Total</th><th>Ditutup</th></tr>${MS.map((x) => `<tr><td>${x.m}${x.arch ? " 🗄" : ""}</td><td>${x.n}</td><td>${rp(x.total)}</td><td>${x.closed ? fd(x.closed.slice(0, 10)) : "-"}</td></tr>`).join("") || '<tr><td colspan="4" class="mut">Belum ada bulan yang ditutup.</td></tr>'}</table></div>
+<div class="sec"><h3>🗄 Ekspor &amp; Bersihkan Database Bulanan</h3><label>Bulan<select onchange="MX=this.value">${monthOpts(MX)}</select></label><div class="row2"><button class="btn ghost" onclick="arcX()">⬇ Arsip Excel</button><button class="btn ghost" onclick="arcJ()">⬇ Arsip JSON</button></div><div style="background:#fdecc3;border-radius:14px;padding:12px;margin:12px 0;font-size:13px">Bersihkan hanya bisa untuk <b>bulan yang sudah lewat</b> dan <b>sudah ditutup bukunya</b>. Data detail bulan itu dihapus permanen; rekap bulanan tetap ada. Unduh arsip dulu sebelum membersihkan.</div><label>Ketik HAPUS untuk konfirmasi<input id="hp" placeholder="HAPUS"></label><div class="row2"><button class="btn red" onclick="purgeM()">Bersihkan Data Bulan Terpilih</button></div></div>`;
+      }
+      async function closeM() {
+        if (!confirm("Tutup buku " + MC + "? Rekap bulan ini akan disimpan."))
+          return;
+        try {
+          await ck(sb.rpc("close_month", { p_month: MC + "-01" }));
+          await loadSummary();
+          monthEnd();
+          toast("Tutup buku " + MC + " berhasil");
+        } catch (e) {
+          toast(msg(e));
+        }
+      }
+      function arcX() {
+        const L = monthOrders(MX);
+        if (!L.length) return toast("Tidak ada data pada bulan ini");
+        dl(
+          [
+            [
+              "No",
+              "Tanggal",
+              "Jam",
+              "Pelanggan",
+              "Item",
+              "Total",
+              "Metode",
+              "Status",
+              "Kasir",
+            ],
+            ...L.map((o) => [
+              o.no,
+              o.day,
+              hm(o.t),
+              o.cust,
+              o.items
+                .map((i) => i.qty + "x " + (i.name + " " + i.label).trim())
+                .join("; "),
+              o.total,
+              o.method,
+              LBL[o.status],
+              o.by,
+            ]),
+          ],
+          "arsip-" + MX,
+        );
+      }
+      function arcJ() {
+        const L = monthOrders(MX);
+        if (!L.length) return toast("Tidak ada data pada bulan ini");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(
+          new Blob(
+            [
+              JSON.stringify(
+                {
+                  month: MX,
+                  summary: MS.find((x) => x.m == MX) || null,
+                  orders: L,
+                },
+                null,
+                1,
+              ),
+            ],
+            { type: "application/json" },
+          ),
+        );
+        a.download = "arsip-" + MX + ".json";
+        a.click();
+      }
+      async function purgeM() {
+        if ($("#hp").value.trim() != "HAPUS")
+          return toast("Ketik HAPUS untuk konfirmasi");
+        const s = MS.find((x) => x.m == MX);
+        if (!s) return toast("Tutup buku bulan ini terlebih dahulu");
+        if (s.arch) return toast("Bulan ini sudah dibersihkan");
+        if (MX >= today().slice(0, 7))
+          return toast("Hanya bulan yang sudah lewat yang bisa dibersihkan");
+        if (
+          !confirm(
+            "Hapus permanen semua data pesanan " +
+              MX +
+              "? Rekap bulanan tetap tersimpan.",
+          )
+        )
+          return;
+        try {
+          const r = await ck(sb.rpc("purge_month", { p_month: MX + "-01" }));
+          await Promise.all([loadOrders(), loadSummary()]);
+          monthEnd();
+          drawNav();
+          toast("Dibersihkan: " + r.orders + " pesanan");
+        } catch (e) {
+          toast(msg(e));
+        }
+      }
       function generalTab() {
         const s = DB.settings,
           pm = s.perm,
@@ -1765,7 +1915,13 @@
             `<label class="ck"><input type="checkbox" ${pm[k] ? "checked" : ""} onchange="DB.settings.perm.${k}=this.checked;pushSet()"> ${l}</label>`;
         $("#sb").innerHTML =
           `<div class="two"><div class="box"><h3>Toko</h3><label>Nama toko<input value="${esc(s.store)}" oninput="DB.settings.store=this.value;pushSet()" onchange="render();setView()"></label><label>Nomor WhatsApp laporan<input type="tel" inputmode="tel" placeholder="08123456789" value="${esc(s.wa || "")}" oninput="DB.settings.wa=this.value;pushSet()"></label><p class="mut sm" style="margin:4px 0 0">Laporan dikirim ke nomor ini lewat menu Laporan.</p><h3 style="margin-top:18px">Hak akses kasir</h3>${cb("products", "Boleh mengelola produk")}${cb("cancel", "Boleh membatalkan pesanan")}${cb("sales", "Boleh melihat total penjualan")}</div>
-<div class="box"><h3>Data</h3><p class="mut sm">Data tersimpan di Supabase dan tersinkron antar perangkat.</p><div class="row2"><button class="btn ghost" onclick="reloadAll()">↻ Muat ulang data</button></div></div></div>`;
+<div class="box"><h3>Data</h3><p class="mut sm">Data tersimpan di Supabase dan tersinkron antar perangkat.</p><div class="row2"><button class="btn ghost" onclick="reloadAll()">↻ Muat ulang data</button></div></div></div><div id="mend"></div>`;
+        monthEnd();
+        loadSummary()
+          .then(() => {
+            if (tab == "settings" && st == "general") monthEnd();
+          })
+          .catch(() => {});
       }
     </script>
   </body>
